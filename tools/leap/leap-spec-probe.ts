@@ -68,9 +68,23 @@ const OUT_PATH_OVERRIDE = process.env.LEAP_SPEC_PROBE_OUT;
 const SPEC =
   process.env.LEAP_SPEC_PATH ?? "/Users/alex/leap-api/dist/openapi.yaml";
 /** Max concrete paths probed per parameterised template. */
-const ID_LIMIT = 8;
+const ID_LIMIT = Number(process.env.LEAP_ID_LIMIT ?? 8);
+/**
+ * Restrict the run to spec paths matching this regex (collections included).
+ * Used with a raised LEAP_ID_LIMIT for a deep walk of one resource chain,
+ * where probing every route uncapped would be wasteful.
+ */
+const ONLY = process.env.LEAP_SPEC_PROBE_ONLY
+  ? new RegExp(process.env.LEAP_SPEC_PROBE_ONLY)
+  : undefined;
+/**
+ * A capture from the SAME host whose 200 bodies seed the live id index. It
+ * counts as live data only because it is the same processor; its entries are
+ * not copied into this run's capture.
+ */
+const SEED = process.env.LEAP_SPEC_PROBE_SEED;
 /** Harvest-and-replan rounds. Each round adds one level of nesting. */
-const MAX_ROUNDS = 5;
+const MAX_ROUNDS = 8;
 /** Delay between requests. The processor caps at 10 clients / 600s idle. */
 const PACE_MS = 120;
 /**
@@ -174,7 +188,11 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  const specPaths = parseSpecPaths(readFileSync(SPEC, "utf8"));
+  // `/server` always stays in: leap-api's redact step classifies a capture's
+  // platform by its ProtocolVersion, and refuses a capture without it.
+  const specPaths = parseSpecPaths(readFileSync(SPEC, "utf8")).filter(
+    (p) => !ONLY || ONLY.test(p) || p === "/server",
+  );
   const collections = collectionPathsFromSpec(specPaths);
   console.log(
     `host=${host}  spec paths=${specPaths.length}  collections=${collections.length}`,
@@ -196,6 +214,13 @@ async function main(): Promise<void> {
     // the spec's own non-parameterised paths, so this stays coverage-blind:
     // no route table, no fixture-derived path list.
     const live: IdIndex = new Map();
+    if (SEED) {
+      const seed: Capture = JSON.parse(readFileSync(SEED, "utf8"));
+      for (const entry of Object.values(seed)) {
+        if (entry.status.startsWith("200")) harvestIds(entry.body, live);
+      }
+      console.log(`seeded live index: ${idTotal(live)} ids`);
+    }
     for (const path of collections) {
       if (capture[path]) {
         // Resumed from a prior run of this same tool against this same host,
@@ -215,7 +240,9 @@ async function main(): Promise<void> {
       `live harvest: ${live.size} resource types, ${idTotal(live)} ids`,
     );
 
-    const fallback = fallbackIndexFromFixtures();
+    // A seeded run is a deep walk of one live system: fixture ids from other
+    // processors would only add 404s about the ids, so there is no fallback.
+    const fallback: IdIndex = SEED ? new Map() : fallbackIndexFromFixtures();
     console.log(
       `fixture fallback: ${fallback.size} resource types, ${idTotal(fallback)} ids`,
     );
