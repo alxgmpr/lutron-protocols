@@ -91,10 +91,17 @@ const SEED = process.env.LEAP_SPEC_PROBE_SEED;
  */
 const MODES = {
   read: { verb: "GET", communique: "ReadRequest", keepBody: true },
-  subscribe: { verb: "SUBSCRIBE", communique: "SubscribeRequest", keepBody: false },
+  subscribe: {
+    verb: "SUBSCRIBE",
+    communique: "SubscribeRequest",
+    keepBody: false,
+  },
 } as const;
-const MODE = MODES[(process.env.LEAP_SPEC_PROBE_MODE ?? "read") as keyof typeof MODES];
-if (!MODE) throw new Error("LEAP_SPEC_PROBE_MODE must be read or subscribe");
+const modeName = process.env.LEAP_SPEC_PROBE_MODE ?? "read";
+if (modeName !== "read" && modeName !== "subscribe") {
+  throw new Error("LEAP_SPEC_PROBE_MODE must be read or subscribe");
+}
+const MODE = MODES[modeName];
 /** Harvest-and-replan rounds. Each round adds one level of nesting. */
 const MAX_ROUNDS = 8;
 /** Delay between requests. The processor caps at 10 clients / 600s idle. */

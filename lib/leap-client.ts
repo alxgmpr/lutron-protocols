@@ -420,7 +420,7 @@ export class LeapConnection {
     url: string,
     body?: any,
     timeout = 10000,
-    header?: Record<string, unknown>,
+    header?: JsonObject,
   ): Promise<any> {
     return (await this.sendTagged(communiqueType, url, body, timeout, header))
       .response;
@@ -438,7 +438,7 @@ export class LeapConnection {
     url: string,
     body?: any,
     timeout = 10000,
-    header?: Record<string, unknown>,
+    header?: JsonObject,
   ): Promise<{ tag: string; response: any }> {
     if (!this.socket) throw new Error("Not connected");
     const tag = this.nextTag();
@@ -470,7 +470,7 @@ export class LeapConnection {
     url: string,
     body?: any,
     timeout = 10000,
-    header?: Record<string, unknown>,
+    header?: JsonObject,
   ): Promise<any> {
     if (!this.socket) throw new Error("Not connected");
 
