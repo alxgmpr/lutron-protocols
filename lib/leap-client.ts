@@ -420,8 +420,10 @@ export class LeapConnection {
     url: string,
     body?: any,
     timeout = 10000,
+    header?: Record<string, unknown>,
   ): Promise<any> {
-    return (await this.sendTagged(communiqueType, url, body, timeout)).response;
+    return (await this.sendTagged(communiqueType, url, body, timeout, header))
+      .response;
   }
 
   /**
@@ -436,12 +438,20 @@ export class LeapConnection {
     url: string,
     body?: any,
     timeout = 10000,
+    header?: Record<string, unknown>,
   ): Promise<{ tag: string; response: any }> {
     if (!this.socket) throw new Error("Not connected");
     const tag = this.nextTag();
     return {
       tag,
-      response: await this.sendWithTag(tag, communiqueType, url, body, timeout),
+      response: await this.sendWithTag(
+        tag,
+        communiqueType,
+        url,
+        body,
+        timeout,
+        header,
+      ),
     };
   }
 
@@ -460,6 +470,7 @@ export class LeapConnection {
     url: string,
     body?: any,
     timeout = 10000,
+    header?: Record<string, unknown>,
   ): Promise<any> {
     if (!this.socket) throw new Error("Not connected");
 
@@ -477,7 +488,9 @@ export class LeapConnection {
 
       const req: any = {
         CommuniqueType: communiqueType,
-        Header: { Url: url, ClientTag: tag },
+        // Extra header fields (e.g. Paging) first, so they can never
+        // override the request's own Url or ClientTag.
+        Header: { ...header, Url: url, ClientTag: tag },
       };
       if (body !== undefined) req.Body = body;
       // Not extended when a 102 Processing interim frame is seen for this
