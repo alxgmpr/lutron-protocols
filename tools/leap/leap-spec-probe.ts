@@ -83,6 +83,18 @@ const ONLY = process.env.LEAP_SPEC_PROBE_ONLY
  * not copied into this run's capture.
  */
 const SEED = process.env.LEAP_SPEC_PROBE_SEED;
+/**
+ * What each probe sends. `subscribe` sends SubscribeRequest instead of
+ * ReadRequest, for an accept matrix: subscribing changes nothing on the
+ * processor, and every subscription ends when this connection closes.
+ * Bodies are dropped in that mode (the snapshot is the read body).
+ */
+const MODES = {
+  read: { verb: "GET", communique: "ReadRequest", keepBody: true },
+  subscribe: { verb: "SUBSCRIBE", communique: "SubscribeRequest", keepBody: false },
+} as const;
+const MODE = MODES[(process.env.LEAP_SPEC_PROBE_MODE ?? "read") as keyof typeof MODES];
+if (!MODE) throw new Error("LEAP_SPEC_PROBE_MODE must be read or subscribe");
 /** Harvest-and-replan rounds. Each round adds one level of nesting. */
 const MAX_ROUNDS = 8;
 /** Delay between requests. The processor caps at 10 clients / 600s idle. */
@@ -141,10 +153,10 @@ async function probe(
   url: string,
   capture: Capture,
 ): Promise<CaptureEntry> {
-  assertVerbAllowed("GET");
+  assertVerbAllowed(MODE.verb);
   let entry: CaptureEntry;
   try {
-    const resp = await conn.send("ReadRequest", url);
+    const resp = await conn.send(MODE.communique, url);
     entry = {
       status: String(resp?.Header?.StatusCode ?? "(none)"),
       body: resp?.Body,
@@ -154,7 +166,12 @@ async function probe(
       status: `(error) ${err instanceof Error ? err.message : String(err)}`,
     };
   }
-  capture[url] = entry;
+  // Subscribe mode keeps only refusal bodies (their Message); a 200/204
+  // snapshot is the read body, already captured by a read run.
+  capture[url] =
+    MODE.keepBody || !entry.status.startsWith("20")
+      ? entry
+      : { status: entry.status };
   return entry;
 }
 
