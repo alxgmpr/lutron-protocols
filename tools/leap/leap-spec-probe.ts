@@ -69,6 +69,8 @@ const SPEC =
   process.env.LEAP_SPEC_PATH ?? "/Users/alex/leap-api/dist/openapi.yaml";
 /** Max concrete paths probed per parameterised template. */
 const ID_LIMIT = 8;
+/** Harvest-and-replan rounds. Each round adds one level of nesting. */
+const MAX_ROUNDS = 5;
 /** Delay between requests. The processor caps at 10 clients / 600s idle. */
 const PACE_MS = 120;
 /**
@@ -217,24 +219,32 @@ async function main(): Promise<void> {
     console.log(
       `fixture fallback: ${fallback.size} resource types, ${idTotal(fallback)} ids`,
     );
-    const index = mergeIdIndex(live, fallback, ID_LIMIT);
-    console.log(
-      `merged (live first, cap ${ID_LIMIT}/resource): ${index.size} resource types, ${idTotal(index)} ids`,
-    );
 
-    // Phase 2 — probe every spec path that can be expanded.
-    const plan = planSpecProbe(specPaths, index, ID_LIMIT);
-    console.log(
-      `plan: ${plan.urls.length} urls, ${plan.skipped.length} templates unexpandable`,
-    );
-
-    for (const url of plan.urls) {
-      if (capture[url]) continue;
-      const entry = await probe(conn, url, capture);
-      statusesThisRun.push(entry.status);
-      probedThisRun++;
-      writeCaptureAtomic(outPath, capture);
-      await sleep(PACE_MS);
+    // Phase 2 — probe every spec path that can be expanded, then harvest the
+    // new 200 bodies and re-plan, until a round adds no URL. One round only
+    // reaches ids that top-level collections expose; nested ids (a preset
+    // under a button, a link node under a link) appear one response deeper.
+    // Each round's index is rebuilt live-first, so live ids keep priority.
+    let plan = planSpecProbe(specPaths, new Map(), ID_LIMIT);
+    for (let round = 1; round <= MAX_ROUNDS; round++) {
+      for (const entry of Object.values(capture)) {
+        if (entry.status.startsWith("200")) harvestIds(entry.body, live);
+      }
+      const index = mergeIdIndex(live, fallback, ID_LIMIT);
+      plan = planSpecProbe(specPaths, index, ID_LIMIT);
+      const fresh = plan.urls.filter((url) => !capture[url]);
+      console.log(
+        `round ${round}: ${idTotal(index)} ids, plan ${plan.urls.length} urls, ` +
+          `${fresh.length} new, ${plan.skipped.length} templates unexpandable`,
+      );
+      if (fresh.length === 0) break;
+      for (const url of fresh) {
+        const entry = await probe(conn, url, capture);
+        statusesThisRun.push(entry.status);
+        probedThisRun++;
+        writeCaptureAtomic(outPath, capture);
+        await sleep(PACE_MS);
+      }
     }
 
     // Report what was NOT probed, explicitly. A skipped template is a spec

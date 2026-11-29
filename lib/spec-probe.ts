@@ -126,6 +126,13 @@ export function mergeIdIndex(
   return merged;
 }
 
+/**
+ * Read routes never sent, even though they are ReadRequests: their names say
+ * the processor may act on them (a natural-light "preview" can drive shades).
+ * Reported in `skipped` as "(denied)".
+ */
+export const ACTUATING_READS: RegExp[] = [/\/preview$/];
+
 /** A spec path that could not be turned into any concrete URL. */
 export type SkippedTemplate = {
   /** The spec path, verbatim, so it can be looked up in the document. */
@@ -166,6 +173,10 @@ export function planSpecProbe(
 
   for (const specPath of specPaths) {
     const template = specPathToTemplate(specPath);
+    if (ACTUATING_READS.some((re) => re.test(template))) {
+      skipped.push({ specPath, template, missingResource: "(denied)" });
+      continue;
+    }
     const expanded = expandTemplate(template, idIndex, limit);
     if (expanded.length === 0) {
       skipped.push({

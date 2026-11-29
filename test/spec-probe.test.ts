@@ -205,6 +205,16 @@ describe("mergeIdIndex", () => {
   });
 });
 
+test("planSpecProbe never plans a preview read, even with ids", () => {
+  const plan = planSpecProbe(
+    ["/natlightopt/{natlightoptId}/preview", "/natlightopt/{natlightoptId}"],
+    idx({ natlightopt: ["7"] }),
+    8,
+  );
+  assert.deepEqual(plan.urls, ["/natlightopt/7"]);
+  assert.equal(plan.skipped[0]?.missingResource, "(denied)");
+});
+
 describe("planSpecProbe", () => {
   const index = idx({
     area: ["32", "33"],
