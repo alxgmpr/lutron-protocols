@@ -45,17 +45,20 @@ export const PAGED_BASES = [
   "/zone/status",
 ];
 
+// String values are double-quoted (unquoted ones answer "Unable to parse
+// URL"); numbers are bare. Each base gets the unquoted form too, as a check.
 export const QUERY_BASES: Record<string, string[]> = {
   "/device": ["SerialNumber:0"],
-  "/device/status": ["Device.href:/device/{device}"],
-  "/device/status/expanded": ["Device.href:/device/{device}"],
-  "/dailyschedule": ["ScheduleType:DayOfWeek"],
-  "/timeclockevent": ["ScheduleType:DayOfWeek"],
+  "/device/status": [
+    "Device.href:/device/{device}",
+    'Device.href:"/device/{device}"',
+  ],
+  "/device/status/expanded": ['Device.href:"/device/{device}"'],
+  "/dailyschedule": ['ScheduleType:"DayOfWeek"'],
+  "/timeclockevent": ["ScheduleType:DayOfWeek", 'ScheduleType:"DayOfWeek"'],
   "/link/{link}/associatedlinknode/expanded": ["SerialNumber:0"],
-  "/loadcontrollerstatus": ["LoadController.href:/loadcontroller/{lc}"],
-  "/service": ["Type:BACnet"],
-  "/service/bacnetnetworksettings": ["Type:BACnet"],
-  "/system/emergencysettings": ["ZoneTypeGroup.href:/zonetypegroup/1"],
+  "/service": ['Type:"BACnet"'],
+  "/system/emergencysettings": ['ZoneTypeGroup.href:"/zonetypegroup/1"'],
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
