@@ -10,11 +10,25 @@
  * included, is in the approved file.
  */
 import { createHash } from "node:crypto";
-import { isJsonObject, isNumber, type JsonValue } from "./data-values";
+import {
+  isJsonObject,
+  isNumber,
+  isString,
+  type JsonValue,
+} from "./data-values";
 import { checkEcho } from "./echo-guard";
 import { type Frame, refusal, type Scope } from "./write-guard";
 
-export type StepKind = "echo" | "zone-level";
+export type StepKind = "echo" | "zone-level" | "zone-golevel" | "led-state";
+
+/**
+ * Which steps a plan holds. `echo`: one UpdateRequest echo per safe type and
+ * a GoToDimmedLevel move per pinned zone. `golevel-led`: a GoToLevel move per
+ * pinned zone (restored with GoToDimmedLevel, the verified form) and an
+ * On/Off flip of each in-scope LED's status.
+ */
+export type PlanSet = "echo" | "golevel-led";
+export const PLAN_SETS: readonly PlanSet[] = ["echo", "golevel-led"];
 
 export type Step = {
   kind: StepKind;
@@ -27,6 +41,7 @@ export type Step = {
 };
 
 export type Plan = {
+  set: PlanSet;
   area: string;
   zones: readonly string[];
   /** `[url, body]` read at plan time, one per step's `readUrl`. */
@@ -70,6 +85,35 @@ function zoneCommand(zone: string, level: number): Frame {
   };
 }
 
+/** pylutron-caseta's untimed form: `Parameter: [{Type: "Level", Value}]`. */
+function goToLevel(zone: string, level: number): Frame {
+  return {
+    type: "CreateRequest",
+    url: `${zone}/commandprocessor`,
+    body: {
+      Command: {
+        CommandType: "GoToLevel",
+        Parameter: [{ Type: "Level", Value: level }],
+      },
+    },
+  };
+}
+
+function ledState(led: string, state: string): Frame {
+  return {
+    type: "UpdateRequest",
+    url: `${led}/status`,
+    body: { LEDStatus: { State: state } },
+  };
+}
+
+/** The State in a `{LEDStatus: {State}}` body, if there is one. */
+export function ledStateOf(body: JsonValue): string | undefined {
+  const status = isJsonObject(body) ? (body.LEDStatus ?? null) : null;
+  const state = isJsonObject(status) ? (status.State ?? null) : null;
+  return isString(state) ? state : undefined;
+}
+
 /** The Level in a `{ZoneStatus: {Level}}` body, if there is one. */
 export function zoneLevel(body: JsonValue): number | undefined {
   const status = isJsonObject(body) ? (body.ZoneStatus ?? null) : null;
@@ -86,9 +130,21 @@ function echoTargets(scope: Scope): string[] {
   });
 }
 
+/** Every in-scope LED, sorted. */
+function leds(scope: Scope): string[] {
+  return [...scope.hrefs].filter((h) => h.startsWith("/led/")).sort();
+}
+
 /** Every URL `buildPlan` needs a read of. */
-export function planReads(scope: Scope, zones: readonly string[]): string[] {
-  return [...echoTargets(scope), ...zones.map((z) => `${z}/status`)];
+export function planReads(
+  scope: Scope,
+  zones: readonly string[],
+  set: PlanSet = "echo",
+): string[] {
+  const status = zones.map((z) => `${z}/status`);
+  return set === "echo"
+    ? [...echoTargets(scope), ...status]
+    : [...status, ...leds(scope).map((l) => `${l}/status`)];
 }
 
 /**
@@ -102,6 +158,7 @@ export function buildPlan(
   zones: readonly string[],
   reads: ReadonlyMap<string, JsonValue>,
   deny: readonly string[] = [],
+  set: PlanSet = "echo",
 ): Plan {
   const steps: Step[] = [];
   const pre: [string, JsonValue][] = [];
@@ -112,7 +169,8 @@ export function buildPlan(
     return body;
   };
 
-  for (const target of echoTargets(scope)) {
+  const echoes = set === "echo" ? echoTargets(scope) : [];
+  for (const target of echoes) {
     const body = take(target);
     const frame: Frame = { type: "UpdateRequest", url: target, body };
     steps.push({
@@ -129,11 +187,29 @@ export function buildPlan(
     const level = zoneLevel(take(readUrl));
     if (level === undefined) throw new Error(`${readUrl} has no Level`);
     steps.push({
-      kind: "zone-level",
+      kind: set === "echo" ? "zone-level" : "zone-golevel",
       target: zone,
       readUrl,
-      frames: [zoneCommand(zone, nudge(level))],
+      frames: [
+        set === "echo"
+          ? zoneCommand(zone, nudge(level))
+          : goToLevel(zone, nudge(level)),
+      ],
       restore: [zoneCommand(zone, level)],
+    });
+  }
+
+  for (const led of set === "echo" ? [] : leds(scope)) {
+    const readUrl = `${led}/status`;
+    const state = ledStateOf(take(readUrl));
+    if (state !== "On" && state !== "Off")
+      throw new Error(`${readUrl} has no On/Off State`);
+    steps.push({
+      kind: "led-state",
+      target: led,
+      readUrl,
+      frames: [ledState(led, state === "On" ? "Off" : "On")],
+      restore: [ledState(led, state)],
     });
   }
 
@@ -151,6 +227,7 @@ export function buildPlan(
   }
   const used = new Set(kept.map((s) => s.readUrl));
   return {
+    set,
     area: scope.area,
     zones,
     pre: pre.filter(([url]) => used.has(url)),
@@ -171,14 +248,21 @@ export function approvedFrames(plan: Plan): Frame[] {
 
 /**
  * Compare a fresh read with the plan's `pre`. A zone status compares Level
- * only (its StatusAccuracy and lock state can move on their own); anything
- * else compares whole. Returns why they differ, or null.
+ * only (its StatusAccuracy and lock state can move on their own), an LED
+ * status compares State only; anything else compares whole. Returns why they
+ * differ, or null.
  */
 export function drift(
   url: string,
   before: JsonValue,
   now: JsonValue,
 ): string | null {
+  if (/^\/led\/\d+\/status$/.test(url)) {
+    const a = ledStateOf(before);
+    const b = ledStateOf(now);
+    if (a === undefined) return `${url}: no State to compare`;
+    return a === b ? null : `${url}: State ${a} -> ${b}`;
+  }
   if (url.endsWith("/status")) {
     const a = zoneLevel(before);
     const b = zoneLevel(now);

@@ -144,3 +144,90 @@ describe("drift", () => {
     assert.ok(drift("/button/3", a, b));
   });
 });
+
+describe("golevel-led set", () => {
+  const ledScope = {
+    area: scope.area,
+    hrefs: new Set([...scope.hrefs, "/led/8", "/led/6"]),
+  };
+  const ledReads = new Map<string, JsonValue>([
+    ...reads,
+    ["/led/6/status", { LEDStatus: { href: "/led/6/status", State: "On" } }],
+    ["/led/8/status", { LEDStatus: { href: "/led/8/status", State: "Off" } }],
+  ]);
+  const plan = buildPlan(ledScope, zones, ledReads, [], "golevel-led");
+
+  test("reads zone and LED status only, no echo targets", () => {
+    assert.deepEqual(planReads(ledScope, zones, "golevel-led"), [
+      "/zone/1/status",
+      "/zone/2/status",
+      "/led/6/status",
+      "/led/8/status",
+    ]);
+    assert.ok(!plan.steps.some((s) => s.kind === "echo"));
+    assert.equal(plan.set, "golevel-led");
+  });
+  test("moves with GoToLevel and restores with GoToDimmedLevel", () => {
+    const step = plan.steps.find((s) => s.target === "/zone/1");
+    assert.equal(step?.kind, "zone-golevel");
+    assert.deepEqual(step?.frames[0]?.body, {
+      Command: {
+        CommandType: "GoToLevel",
+        Parameter: [{ Type: "Level", Value: 60 }],
+      },
+    });
+    assert.deepEqual(step?.restore[0]?.body, {
+      Command: {
+        CommandType: "GoToDimmedLevel",
+        DimmedLevelParameters: { Level: 80, FadeTime: "00:00:01" },
+      },
+    });
+  });
+  test("flips each LED and restores its read state", () => {
+    const steps = plan.steps.filter((s) => s.kind === "led-state");
+    assert.deepEqual(
+      steps.map((s) => [
+        s.frames[0]?.url,
+        s.frames[0]?.body,
+        s.restore[0]?.body,
+      ]),
+      [
+        [
+          "/led/6/status",
+          { LEDStatus: { State: "Off" } },
+          { LEDStatus: { State: "On" } },
+        ],
+        [
+          "/led/8/status",
+          { LEDStatus: { State: "On" } },
+          { LEDStatus: { State: "Off" } },
+        ],
+      ],
+    );
+  });
+  test("every frame passes the guard", () => {
+    for (const f of approvedFrames(plan)) {
+      assert.equal(refusal(f, { scope: ledScope, deny: [] }), null, f.url);
+    }
+  });
+  test("an LED without an On/Off State is an error", () => {
+    const bad = new Map(ledReads);
+    bad.set("/led/6/status", { LEDStatus: { href: "/led/6/status" } });
+    assert.throws(
+      () => buildPlan(ledScope, zones, bad, [], "golevel-led"),
+      /On\/Off/,
+    );
+  });
+});
+
+describe("drift on LED status", () => {
+  const on: JsonValue = { LEDStatus: { href: "/led/6/status", State: "On" } };
+  const off: JsonValue = { LEDStatus: { href: "/led/6/status", State: "Off" } };
+  test("compares State, not Level", () => {
+    assert.equal(drift("/led/6/status", on, on), null);
+    assert.match(drift("/led/6/status", on, off) ?? "", /On -> Off/);
+  });
+  test("a body with no State never passes as unchanged", () => {
+    assert.ok(drift("/led/6/status", { LEDStatus: {} }, { LEDStatus: {} }));
+  });
+});

@@ -2,7 +2,7 @@
 /**
  * Office-only write probe for the live RA3, in two separate steps.
  *
- *   npx tsx tools/leap/leap-write-probe.ts plan <host> <plan.json>
+ *   npx tsx tools/leap/leap-write-probe.ts plan <host> <plan.json> [echo|golevel-led]
  *   npx tsx tools/leap/leap-write-probe.ts run <host> <plan.json> <hash> <out.json>
  *
  * `plan` only reads. It resolves OFFICE_SCOPE, reads the state each step
@@ -28,7 +28,9 @@ import {
   approvedFrames,
   buildPlan,
   drift,
+  PLAN_SETS,
   type Plan,
+  type PlanSet,
   planHash,
   planReads,
 } from "../../lib/write-plan";
@@ -57,7 +59,7 @@ async function readBody(
   return r.body;
 }
 
-async function plan(host: string, out: string): Promise<void> {
+async function plan(host: string, out: string, set: PlanSet): Promise<void> {
   const raw = new LeapConnection({ host });
   await raw.connect();
   try {
@@ -65,10 +67,10 @@ async function plan(host: string, out: string): Promise<void> {
     const { area, deny, zones } = OFFICE_SCOPE;
     const scope = await resolveScope(raw, area, deny, zones);
     const reads = new Map<string, JsonValue>();
-    for (const url of planReads(scope, zones)) {
+    for (const url of planReads(scope, zones, set)) {
       reads.set(url, await readBody(conn, url));
     }
-    const p = buildPlan(scope, zones, reads, deny);
+    const p = buildPlan(scope, zones, reads, deny, set);
     const text = `${JSON.stringify(p, null, 2)}\n`;
     writeFileSync(out, text);
     for (const step of p.steps) {
@@ -140,8 +142,8 @@ async function run(
         await sleep(SETTLE_MS);
         const after = await readBody(conn, step.readUrl);
         const moved = drift(step.readUrl, before, after);
-        // A level step always restores; an echo restores only if it moved.
-        if (step.kind === "zone-level" || moved) await restore();
+        // A move always restores; an echo restores only if it moved.
+        if (step.kind !== "echo" || moved) await restore();
         const final = await readBody(conn, step.readUrl);
         const left = drift(step.readUrl, before, final);
         log.push({ kind: step.kind, target: step.target, sent, after, final });
@@ -176,14 +178,15 @@ async function run(
 }
 
 const [cmd, host, a, b, c] = process.argv.slice(2);
+const set = PLAN_SETS.find((s) => s === (b ?? "echo"));
 const main =
-  cmd === "plan" && host && a
-    ? plan(host, a)
+  cmd === "plan" && host && a && set
+    ? plan(host, a, set)
     : cmd === "run" && host && a && b && c
       ? run(host, a, b, c)
       : Promise.reject(
           new Error(
-            "usage: plan <host> <plan.json> | run <host> <plan.json> <sha256> <out.json>",
+            "usage: plan <host> <plan.json> [echo|golevel-led] | run <host> <plan.json> <sha256> <out.json>",
           ),
         );
 main.catch((err) => {
