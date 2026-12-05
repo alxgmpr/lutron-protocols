@@ -7,7 +7,7 @@
  * staged image over the application and jumps.
  *
  * Usage:
- *   npx tsx tools/nucleo/fw-ota.ts firmware/build/nucleo-firmware.bin [--host 10.1.10.114]
+ *   npx tsx tools/nucleo/fw-ota.ts firmware/build/nucleo-firmware.bin [--host 10.1.12.6]
  *   npx tsx tools/nucleo/fw-ota.ts --info
  *
  * --host defaults to `openBridge` from config.json — the board. It used to
