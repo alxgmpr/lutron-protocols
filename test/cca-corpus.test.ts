@@ -112,7 +112,10 @@ describe("corpus redaction", () => {
     assert.deepEqual(
       offenders.slice(0, 5),
       [],
-      `${offenders.length} device_id field(s) not redacted`,
+      `${offenders.length} device_id field(s) not redacted. If a decoder change ` +
+        "moved a device_id field, rebuild with `npm run corpus:build` on a checkout " +
+        "that has the session captures. Don't hand-edit the fixture: redacted frames " +
+        "carry no valid CRC, and hand edits can't be told apart from real traffic.",
     );
   });
 
