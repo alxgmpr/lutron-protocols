@@ -9,8 +9,8 @@
  *   3. Manual primary ML-EID map (docs/reference/ccx-device-map.md) — optional RX-only alias
  *
  * Usage:
- *   npx tsx tools/ccx-device-map.ts                 # show full device inventory
- *   npx tsx tools/ccx-device-map.ts --save          # save to data/ccx-device-map.json
+ *   npx tsx tools/ccx/ccx-device-map.ts                 # show full device inventory
+ *   npx tsx tools/ccx/ccx-device-map.ts --save          # save to data/ccx-device-map.json
  *
  * Addresses: stable secondary ML-EIDs (fd00::<modified-EUI-64>) are derived
  * from each device's EUI-64 at write time. The legacy `primaryMleid` field is

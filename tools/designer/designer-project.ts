@@ -11,16 +11,16 @@
  * File format: .hw/.ra3 → ZIP → <uuid>.lut → SQL Server BACKUP (MTF tape format)
  *
  * Usage:
- *   npx tsx tools/designer-project.ts open <project.hw|.ra3>   Open project, start interactive SQL
- *   npx tsx tools/designer-project.ts query <sql>               Run SQL against open project
- *   npx tsx tools/designer-project.ts tables [filter]           List tables (optional LIKE filter)
- *   npx tsx tools/designer-project.ts describe <table>          Show table schema
- *   npx tsx tools/designer-project.ts dump <table> [limit]      Dump table rows (default 50)
- *   npx tsx tools/designer-project.ts save <output.hw|.ra3>     Save modified project (uses VM)
- *   npx tsx tools/designer-project.ts close                     Drop database, stop container
- *   npx tsx tools/designer-project.ts status                    Show container/database status
- *   npx tsx tools/designer-project.ts run-sql <file.sql>        Run SQL script file
- *   npx tsx tools/designer-project.ts add-device <area> <name> [--model <id>]  Add a device to an area
+ *   npx tsx tools/designer/designer-project.ts open <project.hw|.ra3>   Open project, start interactive SQL
+ *   npx tsx tools/designer/designer-project.ts query <sql>               Run SQL against open project
+ *   npx tsx tools/designer/designer-project.ts tables [filter]           List tables (optional LIKE filter)
+ *   npx tsx tools/designer/designer-project.ts describe <table>          Show table schema
+ *   npx tsx tools/designer/designer-project.ts dump <table> [limit]      Dump table rows (default 50)
+ *   npx tsx tools/designer/designer-project.ts save <output.hw|.ra3>     Save modified project (uses VM)
+ *   npx tsx tools/designer/designer-project.ts close                     Drop database, stop container
+ *   npx tsx tools/designer/designer-project.ts status                    Show container/database status
+ *   npx tsx tools/designer/designer-project.ts run-sql <file.sql>        Run SQL script file
+ *   npx tsx tools/designer/designer-project.ts add-device <area> <name> [--model <id>]  Add a device to an area
  */
 
 import { execFileSync, execSync } from "child_process";
@@ -365,7 +365,7 @@ function requireState(): ProjectState {
   const state = loadState();
   if (!state) {
     throw new Error(
-      "No project open. Run: npx tsx tools/designer-project.ts open <file>",
+      "No project open. Run: npx tsx tools/designer/designer-project.ts open <file>",
     );
   }
   return state;
@@ -584,7 +584,7 @@ function cmdOpen(projectFile: string): void {
   console.log(`\nProject open: ${basename(absPath)}`);
   console.log(`  Tables: ${tableCount.trim()}`);
   console.log(
-    `\nRun queries with: npx tsx tools/designer-project.ts query "SELECT ..."`,
+    `\nRun queries with: npx tsx tools/designer/designer-project.ts query "SELECT ..."`,
   );
 }
 

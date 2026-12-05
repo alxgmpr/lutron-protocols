@@ -20,9 +20,9 @@
  *                                                (0x130 on layout 0)
  *
  * Usage:
- *   npx tsx tools/pff-parse.ts <file.pff> [<file.pff> ...]
- *   npx tsx tools/pff-parse.ts --chi <file.pff>     # also report chi-square on body
- *   npx tsx tools/pff-parse.ts --json <file.pff>    # JSON output
+ *   npx tsx tools/firmware/pff-parse.ts <file.pff> [<file.pff> ...]
+ *   npx tsx tools/firmware/pff-parse.ts --chi <file.pff>     # also report chi-square on body
+ *   npx tsx tools/firmware/pff-parse.ts --json <file.pff>    # JSON output
  */
 
 import { pathToFileURL } from "node:url";

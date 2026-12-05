@@ -4,8 +4,8 @@
  * nRF NCP DFU flash wrapper.
  *
  * Usage:
- *   npx tsx tools/nrf-dfu-flash.ts --tmf         # flash the TMF-extension build
- *   npx tsx tools/nrf-dfu-flash.ts --rollback    # reflash the known-good baseline
+ *   npx tsx tools/nrf/nrf-dfu-flash.ts --tmf         # flash the TMF-extension build
+ *   npx tsx tools/nrf/nrf-dfu-flash.ts --rollback    # reflash the known-good baseline
  *
  * Prompts the user to press the reset button on the Nucleo-soldered nRF52840
  * dongle, detects the new DFU serial port, and runs nrfutil. See

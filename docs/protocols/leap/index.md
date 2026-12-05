@@ -1790,7 +1790,7 @@ fields — a required `CommandType` discriminator plus 56 optional fields, of wh
 `*Parameters` shapes (one per command family), plus a generic `Parameter` array and a
 `GenerateLogPackageSession` field. A client sets `CommandType` and populates the one matching
 field; the rest stay absent. It is not a `oneOf` discriminated union. See the LEAP OpenAPI spec
-repo's `docs/mapping.md` ("The flat `Command` model") for the full field-by-field mapping and
+repo's mapping doc ("The flat `Command` model") for the full field-by-field mapping and
 which `CommandType` values are confirmed against which `*Parameters` field.
 
 | Class | URL Pattern | Used By |
@@ -2264,14 +2264,8 @@ Note: Last digit may encode AddressedState (1=unaddressed, 2=addressed)
 - `LinkNode.LinkType`: "RF" (CCA) or "ClearConnectTypeX" (CCX)
 - `RFProperties.ChannelSet.Frequency`: "434" (CCA, from Caseta bridge expanded)
 
-### Probe Scripts Created
-- `tools/leap-probe.ts` — bulk route availability test
-- `tools/leap-probe-deep.ts` — follow hrefs for device/zone details
-- `tools/leap-probe-config.ts` — device config, presets, scenes
-- `tools/leap-probe-sub.ts` — sub-resources (device rules, link nodes, firmware)
-- `tools/leap-probe-tuning.ts` — zone tuning/phase/dimming curves
-- `tools/leap-probe-ra3.ts` — RA3-specific area walk exploration
-- `tools/leap-probe-detail.ts` — preset assignments, programming models, timers
+### Probe Scripts
+The early probe scripts (bulk route availability, href following, config/presets, sub-resources, tuning, RA3 area walk, preset/programming detail) have been removed; `tools/leap/leap-explore.ts` and `tools/leap/leap-spec-probe.ts` cover this ground now.
 
 ### Vive LEAP Dump — Field-Casing Caveat
 
@@ -2353,7 +2347,7 @@ no `Zones`, `Devices`, `Buttons`, etc. — so this can't be fixed by pointing at
 the extraction missed. The plural wrapper is a wire-only convention the firmware itself never
 models as a named type.
 
-Source for this section: LEAP OpenAPI spec repo's `docs/mapping.md` ("Collection GETs and the
+Source for this section: LEAP OpenAPI spec repo's mapping doc ("Collection GETs and the
 singular/plural defect", "Mangled collection and reordered paths"), cross-checked directly
 against `data/firmware-re/leap-routes.json` and `data/firmware-re/leap-types.json` in this
 repository.

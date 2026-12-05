@@ -3,8 +3,8 @@
 /**
  * coap-probe — probe all CCX devices for CoAP endpoints.
  *
- * Usage: npx tsx tools/coap-probe.ts
- *        npx tsx tools/coap-probe.ts --rloc 4800    # single device
+ * Usage: npx tsx tools/ccx/coap-probe.ts
+ *        npx tsx tools/ccx/coap-probe.ts --rloc 4800    # single device
  */
 
 import {

@@ -3,7 +3,7 @@
 /**
  * coap-fuzz — rapidly probe CoAP paths on a device.
  *
- * Usage: npx tsx tools/coap-fuzz.ts <rloc> [--wordlist paths|buckets|deep]
+ * Usage: npx tsx tools/ccx/coap-fuzz.ts <rloc> [--wordlist paths|buckets|deep]
  */
 
 import { createCcxCoapClient } from "../../lib/ccx-coap";

@@ -302,7 +302,7 @@ These can be characterized fully only with on-air capture during a live RA3 pair
 
 - Source code:
   - [`firmware/src/cca/cca_pairing.cpp`](../../../firmware/src/cca/cca_pairing.cpp) — bridge-side state machine implementation.
-  - [`protocol/cca.protocol.ts:782–906`](../../../protocol/cca.protocol.ts) — packet type definitions for PAIR_* and HS_*.
+  - [`protocol/cca.protocol.ts`](../../../protocol/cca.protocol.ts) — packet type definitions for PAIR_* and HS_*.
   - [`powpak.md`](../../devices/powpak.md) — PowPak HCS08 RE; DeviceClass at body offset 0x008AD; flash-write primitive at BN 0x4290.
   - [`docs/protocols/cca/index.md`](index.md) — overall CCA protocol reference (this doc is the pairing chapter).
 

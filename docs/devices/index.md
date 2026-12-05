@@ -110,8 +110,8 @@ Consistent across all CCA sources:
 | Sniff CCA packets | ESP32/CC1101 for 24-byte, RTL-SDR for 53-byte config packets |
 | Sniff CCX packets | nRF52840 + tshark with Thread master key |
 | Enumerate system | `npm run leap:dump` (LEAP API, needs certs) |
-| Decode CCA packet | `npm run cca -- decode "88 0C..."` |
-| Decode CCX message | `npm run ccx:analyze -- decode "<hex>"` |
+| Decode CCA packet | `identifyPacket()` in `protocol/protocol-ui.ts` |
+| Decode CCX message | `decodeAndParse()` in `ccx/decoder.ts` |
 | Pair a device (CCA) | Vive: `start_vive_pairing()`, Bridge: `start_bridge_pairing()` |
 | Configure device LED/fade/trim | `POST /api/config/{led,fade,trim}` — uses 53-byte config packets |
 

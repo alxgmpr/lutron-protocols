@@ -19,9 +19,9 @@
  * pcap frame, which is the most accurate source of truth for RF ordering.
  *
  * Usage:
- *   npx tsx tools/ipl-nucleo-capture.ts --out capture.ndjson
- *   npx tsx tools/ipl-nucleo-capture.ts --no-sniff --no-leap
- *   npx tsx tools/ipl-nucleo-capture.ts --ipl-host 10.1.9.2 --nucleo-host 10.0.0.3
+ *   npx tsx tools/ipl/ipl-nucleo-capture.ts --out capture.ndjson
+ *   npx tsx tools/ipl/ipl-nucleo-capture.ts --no-sniff --no-leap
+ *   npx tsx tools/ipl/ipl-nucleo-capture.ts --ipl-host 10.1.9.2 --nucleo-host 10.0.0.3
  */
 
 import { spawn } from "child_process";
