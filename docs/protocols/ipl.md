@@ -842,16 +842,16 @@ monitor identifiers or LEAP-side RPC wrappers rather than raw IPL operationIds:
 | `tools/ipl/ipl-client.ts` | Read-only: connect, decode, display IPL traffic (uses old framing — needs update) |
 | `tools/ipl/ipl-cmd.ts` | Write-path: send a proper Version3 Command with correct length-prefixed body (verified GoToLevel) |
 | `tools/leap/leap-explore.ts` | Comprehensive LEAP endpoint scanner |
-| ~~`tools/leap-frida.js`~~ | Removed — Frida TLS hook, blocked by SIP |
-| ~~`tools/leap-lldb-intercept.py`~~ | Removed — LLDB TLS breakpoint, blocked by hardened runtime |
+| ~~leap-frida.js~~ | Removed — Frida TLS hook, blocked by SIP |
+| ~~leap-lldb-intercept.py~~ | Removed — LLDB TLS breakpoint, blocked by hardened runtime |
 
 ### IPL Client Usage
 
 ```bash
-bun run tools/ipl/ipl-client.ts                    # Connect and show all messages
-bun run tools/ipl/ipl-client.ts --quiet            # Only state changes + commands
-bun run tools/ipl/ipl-client.ts --save             # Save raw + parsed data to data/
-bun run tools/ipl/ipl-client.ts --host <ra3-ip>  # Specify processor IP
+npx tsx tools/ipl/ipl-client.ts                    # Connect and show all messages
+npx tsx tools/ipl/ipl-client.ts --quiet            # Only state changes + commands
+npx tsx tools/ipl/ipl-client.ts --save             # Save raw + parsed data to data/
+npx tsx tools/ipl/ipl-client.ts --host <ra3-ip>  # Specify processor IP
 ```
 
 ---

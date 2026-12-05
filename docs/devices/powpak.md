@@ -413,7 +413,7 @@ Partial RE pass against `PowPakRelay434L1-53.bin` (LMJ-XX-DV-B, body offset
 
 2. **No AES tables** — searched for the standard AES SBox / InvSBox / Rcon
    constants, none present. Confirms the LDF body is plaintext on PowPak
-   (per `tools/ldf-extract.py`'s claim) and no per-model AES key is needed
+   (per `tools/firmware/ldf-extract.py`'s claim) and no per-model AES key is needed
    for synth-TX.
 
 3. **Section A/B boundary at BN `0x1292c`** — two `Copyright 2008 Lutron
@@ -456,7 +456,7 @@ Partial RE pass against `PowPakRelay434L1-53.bin` (LMJ-XX-DV-B, body offset
 
 3. **CRC/signature validation step** — LDF metadata has 2 hashes (`hash1`,
    `hash2`, presumably CRC32 over Sections A and B). These travel in the
-   LDF FILE header (stripped by `tools/ldf-extract.py` before flash) and
+   LDF FILE header (stripped by `tools/firmware/ldf-extract.py` before flash) and
    wouldn't be part of the on-air OTA stream. Open whether the bootloader
    recomputes the CRC32 of received bytes against an expected value carried
    in the BeginTransfer payload — that would be where the `02 20 00 00`

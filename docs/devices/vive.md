@@ -607,7 +607,6 @@ top (load shedding, NLO, load-controller UX).
 
 #### Runtime capture status
 
-- Helper script: `tools/capture-lutron-leap.sh`
 - Capture pipeline validated; live session traffic to the processor on `tcp/8081` is
   TLS-only, so URIs are not visible from packets alone.
 - Frida attach was blocked by macOS process-debug restrictions in this environment, so

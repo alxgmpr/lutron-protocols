@@ -9,8 +9,8 @@
  * SQL Server). No VM, no live Designer install required.
  *
  * Usage:
- *   npx tsx tools/gather-presets.ts --project <file.hw|.ra3>   Open + query
- *   npx tsx tools/gather-presets.ts                            Use already-open project
+ *   npx tsx tools/designer/gather-presets.ts --project <file.hw|.ra3>   Open + query
+ *   npx tsx tools/designer/gather-presets.ts                            Use already-open project
  */
 
 import { execFileSync } from "child_process";

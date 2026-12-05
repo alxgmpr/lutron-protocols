@@ -4,13 +4,13 @@
  * IPL command sender — sends LEI@ commands to lutron-core via TLS:8902
  *
  * Usage:
- *   npx tsx tools/ipl-send.ts RequestIPLProtocolVersion
- *   npx tsx tools/ipl-send.ts RequestSchemaVersion
- *   npx tsx tools/ipl-send.ts RequestDatabaseSyncInfo
- *   npx tsx tools/ipl-send.ts RequestTelnetDiagnosticUser
- *   npx tsx tools/ipl-send.ts RequestObjectTweaks '{"ObjectId":1,"Property":"TimeZone","Value":"America/Denver"}'
- *   npx tsx tools/ipl-send.ts --raw '#OUTPUT,73,1,50\r\n'
- *   npx tsx tools/ipl-send.ts --list   # try all known commands
+ *   npx tsx tools/ipl/ipl-send.ts RequestIPLProtocolVersion
+ *   npx tsx tools/ipl/ipl-send.ts RequestSchemaVersion
+ *   npx tsx tools/ipl/ipl-send.ts RequestDatabaseSyncInfo
+ *   npx tsx tools/ipl/ipl-send.ts RequestTelnetDiagnosticUser
+ *   npx tsx tools/ipl/ipl-send.ts RequestObjectTweaks '{"ObjectId":1,"Property":"TimeZone","Value":"America/Denver"}'
+ *   npx tsx tools/ipl/ipl-send.ts --raw '#OUTPUT,73,1,50\r\n'
+ *   npx tsx tools/ipl/ipl-send.ts --list   # try all known commands
  */
 
 import { readFileSync } from "fs";

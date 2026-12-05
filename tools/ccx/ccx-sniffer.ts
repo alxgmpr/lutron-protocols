@@ -6,11 +6,11 @@
  * Bridges tshark's Thread/802.15.4 decryption with our CCX CBOR decoder.
  *
  * Usage:
- *   npx tsx tools/ccx-sniffer.ts --file capture.pcapng
- *   npx tsx tools/ccx-sniffer.ts --live [--channel 25] [--duration 60]
- *   npx tsx tools/ccx-sniffer.ts --file capture.pcapng --json
- *   npx tsx tools/ccx-sniffer.ts --live --relay
- *   npx tsx tools/ccx-sniffer.ts --file capture.pcapng --decrypt
+ *   npx tsx tools/ccx/ccx-sniffer.ts --file capture.pcapng
+ *   npx tsx tools/ccx/ccx-sniffer.ts --live [--channel 25] [--duration 60]
+ *   npx tsx tools/ccx/ccx-sniffer.ts --file capture.pcapng --json
+ *   npx tsx tools/ccx/ccx-sniffer.ts --live --relay
+ *   npx tsx tools/ccx/ccx-sniffer.ts --file capture.pcapng --decrypt
  *
  * Options:
  *   --file <path>       Process a pcapng capture file
@@ -83,8 +83,8 @@ if (!fileMode && !liveMode) {
 CCX Sniffer - tshark-based Thread/802.15.4 capture & decode
 
 Usage:
-  npx tsx tools/ccx-sniffer.ts --file <capture.pcapng>   Process a capture file
-  npx tsx tools/ccx-sniffer.ts --live                     Live capture from nRF sniffer
+  npx tsx tools/ccx/ccx-sniffer.ts --file <capture.pcapng>   Process a capture file
+  npx tsx tools/ccx/ccx-sniffer.ts --live                     Live capture from nRF sniffer
 
 Options:
   --channel <n>       802.15.4 channel (default: ${CCX_CONFIG.channel})

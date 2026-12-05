@@ -131,8 +131,8 @@ type leapobj.AreaStatus struct {
   registry.
 - **Dictionary segmentation gaps.** A few identifiers without `ID` markers
   concatenate cleanly in the binary (e.g. `arealoadshedding` — real path is
-  `/area/loadshedding`) because the tokenizer couldn't split them. Add missing
-  segments to `build_dictionary()` in `tools/leap-registry-from-binary.py`.
+  `/area/loadshedding`) because the tokenizer couldn't split them. The registry
+  extractor that did this segmentation has since been removed.
 - **249/410 routes unmapped to `leapobj`.** These typically return collections of
   HyperReferences or use compound types (e.g. `AreaIDAssociatedZone` returns
   a list, not a type called `AreaAssociatedZone`). Adding heuristics for
@@ -178,8 +178,8 @@ evidence of a role above Admin in the binary's strategy registry.
 
 1. **Segmentation artifacts** (most common). The binary-derived paths
    concatenate entity names that should be slash-separated. A second-pass
-   probe that tries every CamelCase split point (see
-   `tools/leap-probe-v2.ts`) recovers 22 additional real paths. Results in
+   probe that tries every CamelCase split point (a since-removed
+   script) recovered 22 additional real paths. Results in
    `data/firmware-re/leap-probe-v2-finds.json`.
 2. **Wrong HTTP method**. Routes registered only for CREATE/UPDATE/DELETE
    return the same 400 when hit with GET.

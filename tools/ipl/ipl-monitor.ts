@@ -14,9 +14,9 @@
  *   - Optional filter: --only <Cmd|Ack|Rsp|Evt|Ctrl|Tlm,...>
  *
  * Usage:
- *   npx tsx tools/ipl-monitor.ts
- *   npx tsx tools/ipl-monitor.ts --host 10.1.9.2 --only Tlm,Evt
- *   npx tsx tools/ipl-monitor.ts --no-color --raw
+ *   npx tsx tools/ipl/ipl-monitor.ts
+ *   npx tsx tools/ipl/ipl-monitor.ts --host 10.1.9.2 --only Tlm,Evt
+ *   npx tsx tools/ipl/ipl-monitor.ts --no-color --raw
  */
 
 import { existsSync, readFileSync } from "fs";

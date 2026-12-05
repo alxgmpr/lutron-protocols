@@ -63,7 +63,7 @@ leap --cacert lutron-ra3-ca.pem --cert lutron-ra3-cert.pem --key lutron-ra3-key.
   "<ra3-ip>/area"
 
 # Using leap-dump (walks full hierarchy)
-bun run tools/leap/leap-dump.ts
+npx tsx tools/leap/leap-dump.ts
 ```
 
 ### Key Endpoints

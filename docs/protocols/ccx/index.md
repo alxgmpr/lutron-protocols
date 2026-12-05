@@ -454,16 +454,16 @@ console.log(formatMessage(msg));
 
 ```bash
 # Process a pcapng capture file
-npm run ccx:sniff -- --file captures/ccx-onoff.pcapng
+npx tsx tools/ccx/ccx-sniffer.ts --file captures/ccx-onoff.pcapng
 
 # Live capture from nRF 802.15.4 sniffer
-npm run ccx:sniff -- --live --channel 25
+npx tsx tools/ccx/ccx-sniffer.ts --live --channel 25
 
 # JSON output for scripting
-npm run ccx:sniff -- --file capture.pcapng --json
+npx tsx tools/ccx/ccx-sniffer.ts --file capture.pcapng --json
 
 # Relay decoded packets to backend
-npm run ccx:sniff -- --live --relay
+npx tsx tools/ccx/ccx-sniffer.ts --live --relay
 ```
 
 The sniffer uses tshark for Thread decryption (802.15.4 → 6LoWPAN → IPv6 → UDP),
@@ -473,34 +473,6 @@ then decodes the Lutron CBOR application layer in TypeScript.
 - tshark (Wireshark CLI) installed
 - For live capture: nRF 802.15.4 sniffer extcap plugin installed in Wireshark
 - Thread master key configured in `ccx/config.ts` or via `--key` flag
-
-### CCX Analyzer (reverse engineering helper)
-
-```bash
-# Decode a single CBOR message with annotated dump
-npm run ccx:analyze -- decode "8200a300a20019feff03010182101903c105185c"
-
-# Catalog all message types in a capture
-npm run ccx:analyze -- types --file captures/ccx-onoff.pcapng
-
-# Analyze field patterns for a specific type
-npm run ccx:analyze -- fields LEVEL_CONTROL --file captures/ccx-onoff.pcapng
-
-# Timeline with timing deltas
-npm run ccx:analyze -- timeline --file captures/ccx-onoff.pcapng
-
-# List unique devices
-npm run ccx:analyze -- devices --file captures/ccx-onoff.pcapng
-
-# Find variable fields across same-type messages
-npm run ccx:analyze -- compare LEVEL_CONTROL --file captures/ccx-onoff.pcapng
-
-# Find unknown/unrecognized message types
-npm run ccx:analyze -- unknown --file captures/ccx-onoff.pcapng
-
-# Summary statistics
-npm run ccx:analyze -- stats --file captures/ccx-onoff.pcapng
-```
 
 ### LEAP Dump (system enumeration)
 
@@ -589,7 +561,7 @@ the same preset ID is sent over CCX.
 3. Install the extcap plugin into Wireshark:
    ```bash
    cp -r nrf_sniffer_for_802154/extcap/* /Applications/Wireshark.app/Contents/MacOS/extcap/
-   pip3 install pyserial
+   uv pip install pyserial
    ```
 4. Verify: `tshark -D` should list the nRF sniffer interface
 
@@ -789,26 +761,9 @@ To reproduce writes from STM32+nRF injection:
 - Format used successfully:
   - Source (injector): `<src-ipv6>`
   - Office keypad target: `<dst-ipv6>`
+  - Values sent: HIGH = `k4 229, k5 25`; LOW = `k4 51, k5 12` (3 repeats, 150 ms apart). The shell equivalent is `ccx coap aha <addr> <k4> <k5>`.
 
-Example commands:
-
-```bash
-# HIGH
-bun run tools/ccx/ccx-coap-send.ts aha \
-  --stm32-host <nucleo-ip> \
-  --dst <dst-ipv6> \
-  --src <src-ipv6> \
-  --k4 229 --k5 25 \
-  --repeat 3 --interval 150 --timeout-ms 9000
-
-# LOW
-bun run tools/ccx/ccx-coap-send.ts aha \
-  --stm32-host <nucleo-ip> \
-  --dst <dst-ipv6> \
-  --src <src-ipv6> \
-  --k4 51 --k5 12 \
-  --repeat 3 --interval 150 --timeout-ms 9000
-```
+The CoAP sender used for these writes has been removed; `tools/ccx/aha-brightness.ts` now sets AHA (`--active`/`--inactive`) by RLOC.
 
 > **Discovery:** High/low trim uses `AAI` (`0x0002`) opcode `3`.
 
@@ -830,17 +785,7 @@ Cross-check with Designer LocalDB (`Project`, `LOCALDB#A2D4DCDA`):
   - `70%` -> `45498`
   - `55%` -> `35607`
 
-Use the trim sender:
-
-```bash
-# Example: write high/low trim raw values to AAI
-bun run tools/ccx/ccx-coap-send.ts trim \
-  --stm32-host <nucleo-ip> \
-  --dst <dst-ipv6> \
-  --src <src-ipv6> \
-  --high16 58685 --low16 2638 --k8 5 \
-  --repeat 3 --interval 150 --timeout-ms 9000
-```
+The trim sender used for these writes has since been removed; the firmware shell `ccx coap put` sends the same payload.
 
 Notes:
 
@@ -911,16 +856,9 @@ tshark -r "$FILE" -Y 'udp.port==9190 && data' \
 
 ### Full-transfer diff workflow (when there are no discrete events)
 
-When Designer always re-transfers the full file, compare two captures (`before` vs `after`) and filter to the target device:
+When Designer always re-transfers the full file, a diff of two captures (`before` vs `after`) filtered to the target device isolates the change. The diff tool used for this has since been removed.
 
-```bash
-bun run tools/ccx-program-diff.ts \
-  --base /tmp/lutron-sniff/live/before.pcapng \
-  --new /tmp/lutron-sniff/live/after.pcapng \
-  --dst ::3c2e:f5ff:fef9:73f9
-```
-
-This highlights only changed request signatures (`dst + method + path + payload`) and decodes known records (`AHA`, `AAI`, `AF*`).
+It compared request signatures (`dst + method + path + payload`) and decoded known records (`AHA`, `AAI`, `AF*`).
 
 ## Discovery Notes
 

@@ -13,7 +13,7 @@ the implementation was built against.
 
 All line numbers below refer to these revisions. Paths are relative to the
 cloned tree at `build/ot-nrf528xx/` (gitignored — re-clone with
-`tools/nrf-ncp/build.sh`).
+`tools/nrf/ncp-build/build.sh`).
 
 ## Baseline build
 
@@ -29,14 +29,14 @@ To unblock:
 
 ```bash
 brew install ninja
-pip3 install --user --break-system-packages nrfutil  # or use a venv per CLAUDE.md global rule
+uv tool install nrfutil
 nrfutil install nrf5sdk-tools
 ```
 
-Once installed, re-run `tools/nrf-ncp/build.sh`. The clone/submodule steps are
+Once installed, re-run `tools/nrf/ncp-build/build.sh`. The clone/submodule steps are
 idempotent; only the patch-apply + build + package steps need to run.
 
-### Blocker: `tools/nrf-ncp/nucleo-uart.patch` is malformed
+### Blocker: `tools/nrf/ncp-build/nucleo-uart.patch` is malformed
 
 The committed patch omits hunk line counts (`@@ -N +N @@` instead of
 `@@ -N,M +N,M @@`) and at least one context line, so `git apply` rejects it
@@ -46,7 +46,7 @@ what Phase 2+ will see), but **`build.sh` will fail at the `git apply` step
 on a fresh clone** until the patch is regenerated. A regenerated patch
 produced with `git diff` from the modified file is preserved at
 `/tmp/nucleo-uart-fixed.patch` in this session; it should be dropped into
-`tools/nrf-ncp/nucleo-uart.patch` in a separate commit (out of Phase 1 scope).
+`tools/nrf/ncp-build/nucleo-uart.patch` in a separate commit (out of Phase 1 scope).
 Intended changes (UART pins for Nucleo routing — TX 6→20, RX 8→24, baud
 115200→460800, HWFC on→off) are already applied to the cloned tree.
 

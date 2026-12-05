@@ -7,10 +7,10 @@
  * stream.
  *
  * Usage:
- *   npx tsx tools/tmf-diag.ts                 # print inventory to stdout
- *   npx tsx tools/tmf-diag.ts --save          # write data/ccx-mesh-inventory.json
- *   npx tsx tools/tmf-diag.ts --wait 4000     # collect broadcasts for 4 s (default 2500 ms)
- *   npx tsx tools/tmf-diag.ts --host 10.1.1.114  # override Nucleo host (default: openBridge)
+ *   npx tsx tools/ccx/tmf-diag.ts                 # print inventory to stdout
+ *   npx tsx tools/ccx/tmf-diag.ts --save          # write data/ccx-mesh-inventory.json
+ *   npx tsx tools/ccx/tmf-diag.ts --wait 4000     # collect broadcasts for 4 s (default 2500 ms)
+ *   npx tsx tools/ccx/tmf-diag.ts --host 10.1.1.114  # override Nucleo host (default: openBridge)
  *
  * Requires firmware ≥ phase 3 (port-aware put/post; src= in [coap] broadcasts).
  */
