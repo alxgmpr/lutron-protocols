@@ -3,7 +3,8 @@
     "10.x.x.x": {
       "cert": "lutron-ra3-cert.pem",
       "key": "lutron-ra3-key.pem",
-      "ca": "lutron-ra3-ca.pem"
+      "ca": "lutron-ra3-ca.pem",
+      "serverName": "radiora3-<mac>-server"
     }
   },
   "openBridge": "10.x.x.x",

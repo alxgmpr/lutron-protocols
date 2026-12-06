@@ -18,6 +18,7 @@ import * as path from "path";
 import * as tls from "tls";
 import { fileURLToPath } from "url";
 import { certsForHost } from "../lib/config";
+import { processorTlsVerify } from "../lib/processor-tls";
 import { isJsonObject, type JsonObject, type JsonValue } from "./data-values";
 
 // --- Types ---
@@ -283,8 +284,7 @@ export class LeapConnection {
         {
           cert: fs.readFileSync(this.certPaths.cert),
           key: fs.readFileSync(this.certPaths.key),
-          ca: fs.readFileSync(this.certPaths.ca),
-          rejectUnauthorized: false,
+          ...processorTlsVerify(this.host),
         },
         () => resolve(),
       );

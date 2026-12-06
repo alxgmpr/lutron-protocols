@@ -17,10 +17,8 @@
  *   bun run tools/ipl-client.ts --quiet            # Only show non-heartbeat messages
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from "fs";
-import { dirname, join } from "path";
+import { mkdirSync, writeFileSync } from "fs";
 import { connect, type TLSSocket } from "tls";
-import { fileURLToPath } from "url";
 import { inflateSync } from "zlib";
 import type { NumberLookup } from "../../lib/data-values";
 
@@ -34,19 +32,15 @@ function hasFlag(name: string): boolean {
 }
 
 import { defaultHost } from "../../lib/config";
-
-const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
+import { iplClientCert, processorTlsVerify } from "../../lib/processor-tls";
 
 const HOST = getArg("--host") ?? defaultHost;
 const PORT = Number.parseInt(getArg("--port") ?? "8902", 10);
 const SAVE = hasFlag("--save");
 const QUIET = hasFlag("--quiet");
-const CERT_DIR = join(__dir, "..", "certs", "designer");
 
 // Load certs
-const clientCert = readFileSync(join(CERT_DIR, "ipl_client_cert.pem"));
-const clientKey = readFileSync(join(CERT_DIR, "ipl_client_key.pem"));
-const caCert = readFileSync(join(CERT_DIR, "radioRa3_products.crt"));
+const { cert: clientCert, key: clientKey } = iplClientCert();
 
 // --- IPL Protocol ---
 
@@ -273,8 +267,7 @@ const socket: TLSSocket = connect(
     port: PORT,
     cert: clientCert,
     key: clientKey,
-    ca: caCert,
-    rejectUnauthorized: false, // processor uses its own CA chain
+    ...processorTlsVerify(HOST),
   },
   () => {
     console.log(`Connected! Cipher: ${socket.getCipher()?.name}\n`);

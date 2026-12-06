@@ -39,9 +39,7 @@
  */
 
 import { readFileSync } from "fs";
-import { dirname, join } from "path";
 import { connect } from "tls";
-import { fileURLToPath } from "url";
 import { defaultHost } from "../../lib/config";
 import type { JsonValue } from "../../lib/data-values";
 import {
@@ -52,6 +50,7 @@ import {
   parseAllFrames,
   resolveOpName,
 } from "../../lib/ipl";
+import { iplClientCert, processorTlsVerify } from "../../lib/processor-tls";
 
 const argv = process.argv.slice(2);
 const FLAGS = new Set([
@@ -78,7 +77,6 @@ for (let i = 0; i < argv.length; i++) {
   pos.push(a);
 }
 
-const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 const HOST = flag("--host") ?? defaultHost ?? "10.1.9.2";
 const PORT = Number(flag("--port", "8902"));
 const LISTEN = Number(flag("--listen", "6"));
@@ -88,10 +86,7 @@ const RECEIVER = Number(flag("--receiver", "255"));
 const SYSTEM = Number(flag("--system", "1"));
 const NOACK = argv.includes("--no-ack");
 
-const CERT_DIR = join(__dir, "..", "..", "certs", "designer");
-const clientCert = readFileSync(join(CERT_DIR, "ipl_client_cert.pem"));
-const clientKey = readFileSync(join(CERT_DIR, "ipl_client_key.pem"));
-const caCert = readFileSync(join(CERT_DIR, "radioRa3_products.crt"));
+const { cert: clientCert, key: clientKey } = iplClientCert();
 
 interface Job {
   op: number;
@@ -164,8 +159,7 @@ const sock = connect({
   port: PORT,
   cert: clientCert,
   key: clientKey,
-  ca: caCert,
-  rejectUnauthorized: false,
+  ...processorTlsVerify(HOST),
 });
 let rx: Buffer = Buffer.alloc(0);
 let msgId = 1;

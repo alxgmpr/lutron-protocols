@@ -137,7 +137,8 @@ Host addresses, cert paths, and Designer VM credentials live in `config.json` (g
     "10.x.x.x": {
       "cert": "lutron-ra3-cert.pem",
       "key": "lutron-ra3-key.pem",
-      "ca": "lutron-ra3-ca.pem"
+      "ca": "lutron-ra3-ca.pem",
+      "serverName": "radiora3-<mac>-server"
     }
   },
   "openBridge": "10.x.x.x",
@@ -146,6 +147,8 @@ Host addresses, cert paths, and Designer VM credentials live in `config.json` (g
 ```
 
 Processor type (RA3 / HomeWorks QSX / Caseta) is auto-detected from the LEAP `/server` ProtocolVersion. LEAP tools require mutual TLS certs (`lutron-{name}-{cert,key,ca}.pem` in project root).
+
+LEAP and IPL connections verify the processor: its certificate must chain to `ca` and carry the name in `serverName`. The CA is Lutron's root and signs every processor, so the name is what identifies yours. With `serverName` unset, the first connection fails and reports the name the processor presented; confirm it's yours and add it.
 
 Thread credentials come from LEAP dump data (`data/leap-*.json`) rather than static config — pull them from a processor with `npx tsx tools/leap/leap-dump.ts --save`.
 

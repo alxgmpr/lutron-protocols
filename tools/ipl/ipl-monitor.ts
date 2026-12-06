@@ -41,6 +41,7 @@ import {
   parseAllFrames,
   resolveOpName,
 } from "../../lib/ipl";
+import { iplClientCert, processorTlsVerify } from "../../lib/processor-tls";
 
 const args = process.argv.slice(2);
 const getArg = (name: string) => {
@@ -61,10 +62,7 @@ const ONLY = new Set(
     .filter(Boolean),
 );
 
-const CERT_DIR = join(__dir, "..", "..", "certs", "designer");
-const clientCert = readFileSync(join(CERT_DIR, "ipl_client_cert.pem"));
-const clientKey = readFileSync(join(CERT_DIR, "ipl_client_key.pem"));
-const caCert = readFileSync(join(CERT_DIR, "radioRa3_products.crt"));
+const { cert: clientCert, key: clientKey } = iplClientCert();
 
 // ---------- LEAP lookups ----------
 
@@ -403,8 +401,7 @@ function main() {
     port: PORT,
     cert: clientCert,
     key: clientKey,
-    ca: caCert,
-    rejectUnauthorized: false,
+    ...processorTlsVerify(HOST),
   });
 
   let rxBuf: Buffer<ArrayBufferLike> = Buffer.alloc(0);

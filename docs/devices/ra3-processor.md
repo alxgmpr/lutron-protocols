@@ -49,7 +49,9 @@ Product certs are extracted from Lutron Designer's `CertificateStore/` directory
 **Key files** (in project root):
 - `lutron-ra3-cert.pem` — Client certificate (product chain)
 - `lutron-ra3-key.pem` — Client private key
-- `lutron-ra3-ca.pem` — CA chain
+- `lutron-ra3-ca.pem` — CA chain (Lutron's `lutron-root`)
+
+The processor's server certificate names it `radiora3-<mac>-server`. Tools reach it by IP, so `config.json` pins that name as `serverName` and the clients check it alongside the chain (`lib/processor-tls.ts`).
 
 ## 4. LEAP API
 
