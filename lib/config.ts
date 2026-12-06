@@ -11,13 +11,19 @@ import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 
 const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dir, "..");
+/** Repo root: relative paths in config.json resolve against it. */
+export const ROOT = resolve(__dir, "..");
 const examplePath = resolve(ROOT, "config.example.json");
 
 export interface ProcessorConfig {
   cert: string;
   key: string;
   ca: string;
+  /**
+   * The name in the processor's TLS certificate, e.g. `radiora3-<mac>-server`.
+   * The CA signs every Lutron processor, so this is what tells this one apart.
+   */
+  serverName?: string;
 }
 
 export interface DesignerConfig {

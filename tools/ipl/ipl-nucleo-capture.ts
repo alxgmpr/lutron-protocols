@@ -26,7 +26,7 @@
 
 import { spawn } from "child_process";
 import { createSocket } from "dgram";
-import { createWriteStream, readFileSync } from "fs";
+import { createWriteStream } from "fs";
 import { dirname, join } from "path";
 import { createInterface } from "readline";
 import { connect } from "tls";
@@ -40,6 +40,7 @@ import {
   resolveOpName,
 } from "../../lib/ipl";
 import { LeapConnection, type LeapPush } from "../../lib/leap-client";
+import { iplClientCert, processorTlsVerify } from "../../lib/processor-tls";
 
 const args = process.argv.slice(2);
 const getArg = (n: string) => {
@@ -87,18 +88,14 @@ const statsTimer = setInterval(() => {
 // ---------- IPL stream ----------
 
 function startIpl(): void {
-  const CERT_DIR = join(__dir, "..", "certs", "designer");
-  const clientCert = readFileSync(join(CERT_DIR, "ipl_client_cert.pem"));
-  const clientKey = readFileSync(join(CERT_DIR, "ipl_client_key.pem"));
-  const caCert = readFileSync(join(CERT_DIR, "radioRa3_products.crt"));
+  const { cert: clientCert, key: clientKey } = iplClientCert();
 
   const sock = connect({
     host: IPL_HOST,
     port: IPL_PORT,
     cert: clientCert,
     key: clientKey,
-    ca: caCert,
-    rejectUnauthorized: false,
+    ...processorTlsVerify(IPL_HOST),
   });
 
   let rxBuf: Buffer = Buffer.alloc(0);

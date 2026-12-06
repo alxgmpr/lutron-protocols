@@ -13,15 +13,12 @@
  *   npx tsx tools/ipl/ipl-send.ts --list   # try all known commands
  */
 
-import { readFileSync } from "fs";
-import { dirname, join } from "path";
 import { connect } from "tls";
-import { fileURLToPath } from "url";
 import { deflateSync, inflateSync } from "zlib";
 import { defaultHost } from "../../lib/config";
 import { isString, type JsonValue } from "../../lib/data-values";
+import { iplClientCert, processorTlsVerify } from "../../lib/processor-tls";
 
-const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const getArg = (name: string) => {
   const i = args.indexOf(name);
@@ -30,7 +27,6 @@ const getArg = (name: string) => {
 
 const HOST = getArg("--host") ?? defaultHost;
 const PORT = Number.parseInt(getArg("--port") ?? "8902", 10);
-const CERT_DIR = join(__dir, "..", "certs", "designer");
 const LIST_MODE = args.includes("--list");
 
 const command = args.find(
@@ -189,9 +185,7 @@ const KNOWN_COMMANDS = [
 ];
 
 async function main() {
-  const clientCert = readFileSync(join(CERT_DIR, "ipl_client_cert.pem"));
-  const clientKey = readFileSync(join(CERT_DIR, "ipl_client_key.pem"));
-  const caCert = readFileSync(join(CERT_DIR, "radioRa3_products.crt"));
+  const { cert: clientCert, key: clientKey } = iplClientCert();
 
   console.log(`Connecting to ${HOST}:${PORT}...`);
 
@@ -201,8 +195,7 @@ async function main() {
       port: PORT,
       cert: clientCert,
       key: clientKey,
-      ca: caCert,
-      rejectUnauthorized: false,
+      ...processorTlsVerify(HOST),
     },
     async () => {
       console.log(`Connected! Cipher: ${socket.getCipher()?.name}\n`);

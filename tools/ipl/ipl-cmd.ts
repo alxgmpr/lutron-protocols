@@ -53,10 +53,7 @@
  *   --decode          pretty-print known telemetry/event bodies
  */
 
-import { readFileSync } from "fs";
-import { dirname, join } from "path";
 import { connect } from "tls";
-import { fileURLToPath } from "url";
 import { defaultHost } from "../../lib/config";
 import {
   bodyDeviceFirmwareUpgradeMode,
@@ -95,6 +92,7 @@ import {
   RuntimeProperty,
   resolveOpName,
 } from "../../lib/ipl";
+import { iplClientCert, processorTlsVerify } from "../../lib/processor-tls";
 
 const args = process.argv.slice(2);
 const flagKeys = new Set([
@@ -120,7 +118,6 @@ for (let i = 0; i < args.length; i++) {
   positional.push(a);
 }
 
-const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 const HOST = getArg("--host") ?? defaultHost ?? "10.1.9.2";
 const PORT = Number.parseInt(getArg("--port") ?? "8902", 10);
 const LISTEN_SECONDS = Number.parseFloat(getArg("--listen") ?? "4");
@@ -131,10 +128,7 @@ const NO_ACK = args.includes("--no-ack");
 const YES = args.includes("--yes");
 const DECODE = args.includes("--decode");
 
-const CERT_DIR = join(__dir, "..", "..", "certs", "designer");
-const clientCert = readFileSync(join(CERT_DIR, "ipl_client_cert.pem"));
-const clientKey = readFileSync(join(CERT_DIR, "ipl_client_key.pem"));
-const caCert = readFileSync(join(CERT_DIR, "radioRa3_products.crt"));
+const { cert: clientCert, key: clientKey } = iplClientCert();
 
 function frameOpts() {
   return {
@@ -661,8 +655,7 @@ async function main() {
     port: PORT,
     cert: clientCert,
     key: clientKey,
-    ca: caCert,
-    rejectUnauthorized: false,
+    ...processorTlsVerify(HOST),
   });
 
   // Accumulate RX bytes across TLS reads so multi-chunk frames parse cleanly.
