@@ -58,7 +58,7 @@ reference tables.
 | [devices/pd-3pcl.md](devices/pd-3pcl.md) | PD-3PCL lamp dimmer — STM8L firmware extraction plan |
 | [devices/grafik-eye.md](devices/grafik-eye.md) | Grafik Eye QS firmware — sysconfig payload format, encryption scheme |
 | [devices/coprocessor-firmware.md](devices/coprocessor-firmware.md) | Phoenix coprocessor firmware RE — obfuscation cipher, EFR32/Kinetis variants |
-| [devices/wink-hub.md](devices/wink-hub.md) | Wink Hub 1 — legacy Lutron hub firmware analysis |
+| [devices/wink-hub.md](devices/wink-hub.md) | Wink Hub 1 — lutron-core analysis, coprocessor UART link (framing, CRC-8, opcodes), coproc fw 3.1.2 |
 
 ## Designer
 

@@ -5,6 +5,12 @@
 Reverse engineered from Wink Hub 1 (i.MX28, firmware 4.3.60), accessed via NAND voltage glitch.
 Target binary: `lutron-core` (1.5MB, ARM, stripped but with C++ RTTI symbols).
 
+The coprocessor link details below (framing, CRC, control byte, opcode tables, coproc
+firmware) were added 2026-12-06 from a hub running a mainline kernel with the stock
+`lutron-core` 00.06.00a000: live `strace` captures of the serial port, Ghidra headless
+decompiles of `lutron-core` (RTTI classes recovered) and of the coprocessor firmware
+extracted from the hub's `lutron-coproc-firmware-update-app`.
+
 ## Key Finding: CCA State Discovery Mechanism
 
 ### No per-device query
@@ -64,19 +70,82 @@ mechanism — it's broadcast-based, not unicast.
 
 ## Coprocessor Architecture
 
-The host CPU (i.MX28) talks to a CC110L radio coprocessor via HDLC over `/dev/ttySP2` at 115200 baud. The coprocessor handles all CCA RF — the host sends structured commands and receives events.
+The host CPU (i.MX28) talks to the Lutron coprocessor (STM32L100RBT6 + CC110L, board refs
+U14/U10, JTAG header JP7) over `/dev/ttySP2` (mainline: `ttyAPP2`), 115200 8N1 raw. The
+coprocessor handles all CCA RF; the host sends binary commands and receives binary events.
 
-### HDLC Transport
-- Standard HDLC framing with I/S/U frames
-- 3-bit sequence numbers (mod 8)
-- CRC validation on every frame
-- Log format: `Rx I-Frame: <hex>` / `Tx I-Frame: <hex>`
+Coprocessor identity as reported at startup: serial `0x0159368D`, device class `0x19010201`,
+firmware 3.1.2, subnet channel `0x1A`, subnet address `0xFFFF` (unprogrammed hub).
 
-### Host→Coproc Direction
-Text-based JSON key-value messages with `"cmd"` and `"args"` keys:
+### Link layer (HDLC-like, confirmed on live traffic)
+
+Decoded from an `strace` of a `lutron-core` restart plus one Ping (20 frames, every one
+checks out).
+
+```
+7E | addr | ctrl | payload ... | crc8 | 7E
+```
+
+- **Stuffing**: `7E` / `7D` inside a frame are sent as `7D, byte ^ 0x20`.
+- **Check byte**: CRC-8, polynomial `0x07`, init `0x00`, no reflection, no final XOR
+  (CRC-8/SMBUS), over `addr + ctrl + payload` before stuffing.
+- **Address**: commands to the coprocessor carry `02`, commands to the host carry `01`.
+  Acknowledgements carry the sender's own address (normal HDLC command/response addressing).
+- **Control byte** is not laid out like textbook HDLC:
+  - I-frame: `NS << 4 | 0x08 | NR` (NS = sender's sequence number, NR = next expected,
+    both mod 8), e.g. host `08 19 2A 3B 4B`, coprocessor `09 1A 2B 3D`.
+  - RR (receive ready): `0x88 | NR`.
+  - Link setup: host sends `FC` (SABM role), coprocessor answers `CE` (UA role).
+- Every I-frame is acknowledged with an RR; replies are separate I-frames.
+- `lutron-core` RTTI also has an `HDLC_IIC` transport besides `HDLC_UART`; the Wink uses the UART.
+
+Example (host Ping and the coprocessor's answer):
+
+```
+TX 7E 02 4B E2 03 26 7E        I-frame NS=4 NR=3, opcode 0xE203 (Ping)
+RX 7E 02 8D 80 7E              RR NR=5
+RX 7E 01 3D E2 04 00 79 7E     I-frame NS=3 NR=5, opcode 0xE204, Status 0
+TX 7E 01 8C B8 7E              RR NR=4
+```
+
+### Application layer
+
+Payload = 16-bit big-endian opcode + arguments. Requests that can fail are answered with
+**failure = request + 1** and **success = request + 2**; simple requests get one reply at
+**request + 1**. (Parity therefore varies: 0x0101 and 0x0514 are both failures.)
+
+Startup sequence captured from `lutron-core`:
+
+| Dir | Opcode + args | Meaning |
+|---|---|---|
+| → | `0000` | coprocessor info request |
+| ← | `0001 19010201 0159368D 03 01 02 1A` | device class, serial, fw 3.1.2, then `0x1A` |
+| → | `0002` | RF info request (reply `0003`) |
+| → | `0004 1A FFFF 01 00` | set RF link properties: channel 0x1A, subnet 0xFFFF, repeater chain size 1, link address 0 (reply `0005`) |
+| → | `0006 00` | probably the addressed-device list (`SEND_ADDRESSED_DEVICES_COMMAND`), 0 entries; no reply |
+| → | `E203` | Ping |
+| ← | `E204 00` | Ping response, Status 0 |
+
+The `0004` and `0006` lengths match the SmartBridge dispatcher's length checks
+([caseta-smartbridge.md](caseta-smartbridge.md): `0x0004` len 7, `0x0006` len `3*byte[2]+3`).
+
+### lutron-core client API (JSON)
+
+JSON is only spoken between `lutron-core-client` and `lutron-core` over the Unix socket
+(`/tmp/lutron-core.sock`); it never reaches the coprocessor. Envelope:
+
+```
+lutron-core-client -s /tmp/lutron-core.sock -d '{"cmd":"Ping","args":{}}' -o '{"cmd":"PingResponse"}' -t 5
+→ {"cmd":"PingResponse","args":{"Status":0}}
+```
+
+Example command:
 ```
 {"cmd": "GoToLevel", "args": {"ObjectId": ..., "ObjectType": ..., "Level": ..., "Fade": ..., "Delay": ...}}
 ```
+
+Wink's factory test (`mfgtests/sdk/tools/lutron-coproc-init.sh`) also sends
+`SetFunctionTestsComplete`, described there as enabling RF.
 
 Registered command parsers:
 | Command | Args | Notes |
@@ -113,17 +182,84 @@ Offset  Size  Field
 9-12    4     Device Serial (big-endian)
 ```
 
-#### Full Command ID Table
-| Range | Purpose |
-|-------|---------|
-| 0x001-0x005 | System info/discovery |
-| 0x101-0x118 | Addressing/pairing (enter/exit, identify, assign, unaddress, OOB) |
-| 0x201-0x205 | Preset transfer/deletion responses |
-| 0x300-0x312 | Component record transfer, DB sync, cmd src→dest affiliation |
-| 0x500-0x525 | Runtime: events, presets, raise/lower, property updates, status |
-| 0xE204-0xE206 | Engineering: ping, function test |
+#### Coproc → host opcodes
 
-Each runtime command has FAILURE (even ID) and SUCCESS (odd ID) response pairs.
+Each `*_CMD_PROCESSOR` constructor in `lutron-core` registers its opcode in a map
+(inline constant or literal-pool word); names are the RTTI class names.
+
+| Opcode | Class / meaning |
+|---|---|
+| `0x0001` | coproc info response |
+| `0x0003` | RF info response |
+| `0x0005` | addressed-devices response |
+| `0x0101` / `0x0102` | enter link addressing: failure / success |
+| `0x0104` | link addressing exited |
+| `0x0105` | addressing: device identify |
+| `0x0107` / `0x0108` | assign device address: failure / success |
+| `0x010A` / `0x010B` | unaddress device: failure / success |
+| `0x0115` / `0x0116` | partial OOB device: failure / success |
+| `0x0118` | report device OOB |
+| `0x0201` / `0x0202` | transfer preset: failure / success |
+| `0x0204` / `0x0205` | delete preset: failure / success |
+| `0x0300` | transfer component record (coproc-initiated) |
+| `0x0301` / `0x0302` | transfer component record: failure / success |
+| `0x0304` / `0x0305` | extract component record: failure / success |
+| `0x0307` / `0x0308` | sync runtime databases: failure / success |
+| `0x0311` / `0x0312` | affiliate command source with destination: failure / success |
+| `0x0500` | report event |
+| `0x0501` | preset activate (incoming) |
+| `0x050D` / `0x0510` / `0x0513` | raise / lower / raise-lower stop (incoming) |
+| `0x0514` / `0x0515` | assignment command: failure / success |
+| `0x0521` | report property update |
+| `0x0523` / `0x0524` | system status query: failure / success |
+| `0x0525` | report RF property update |
+| `0xE204` | ping response |
+| `0xE206` | set-function-tests-complete response |
+
+Also registered with small values: `0x0004` (AD status: device exists with conflict),
+`0x000A` (device identified, generic) and `0x002B` (preset processor). These look like
+status or sub-type codes inside a message rather than link opcodes.
+
+#### Host → coproc opcodes (coproc firmware 3.1.2 dispatcher)
+
+From the dispatcher in the extracted 3.1.2 firmware (Ghidra decompile, around `0x0800E0BE`):
+
+- Startup: `0x0000 0x0002 0x0004 0x0006`
+- `0x0100 0x0103 0x0106 0x0109 0x010C 0x010D 0x0110 0x0111 0x0114 0x0117`
+- `0x0200 0x0203`
+- `0x0300 0x0303 0x0306 0x0309 0x030D 0x0310`
+- `0x0400 0x0404`
+- `0x0501 0x0504 0x0507 0x050A 0x050D 0x0510 0x0513 0x0516 0x0519 0x051C 0x0522 0x0526`
+- `0x0600`-`0x061F`, every 3
+- `0xE100 0xE101 0xE203 0xE205`
+
+Names inferred from the reply pairs above: `0x0100` enter addressing, `0x0103` exit
+addressing, `0x0106` assign device address, `0x0109` unaddress device, `0x0114` partial
+OOB, `0x0200` transfer preset, `0x0203` delete preset, `0x0300` transfer component record,
+`0x0303` extract component record, `0x0306` sync runtime databases, `0x0310` affiliate
+source/destination, `0x0501` preset activate, `0x050D` raise, `0x0510` lower, `0x0513`
+stop, `0x0522` system status query, `0xE203` Ping, `0xE205` SetFunctionTestsComplete.
+Not yet identified: which of `0x0504`-`0x051C` carries GoToLevel / the assignment command,
+`0x04xx`, `0x06xx`, `0xE1xx`.
+
+This numbering (steps of 3) differs from the SmartBridge 02.xx dispatcher (steps of 2), so
+opcodes can't be carried across one-to-one. `0xE203` / `0xE205` are host-issued requests
+here, not upstream events.
+
+### Coprocessor firmware 3.1.2
+
+Wink's `/usr/sbin/lutron-coproc-firmware-update-app` (325 KB; `.data` is 286 KB) embeds the
+image as an obfuscated S19, version `03.01.02` per `/etc/lutron.d/coproc-os-version`. It
+uses the cipher from [coprocessor-firmware.md](coprocessor-firmware.md) with:
+
+- **key0 = `0x51` (81)**, computed at runtime as `0x30EE % 95` in `main` (`FUN_00009250`).
+- Key advances continuously over the whole blob (one blob, 286,020 bytes at `0x1923C`).
+- The image **starts with an S0 record**: `bin/CoProcApplication/CoProcApplication…`.
+
+Result: 5,963 records, all checksums valid; 95,268 bytes at `0x08003000`-`0x0801FB10`,
+initial SP `0x20002800`, reset vector `0x080186A1`, "Copyright 2014 Lutron Electronics".
+The bootloader below `0x08003000` isn't in the image. Local copies (gitignored):
+`data/firmware/wink-hub/coprocessor/`.
 
 ## DeviceClass Encoding
 
