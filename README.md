@@ -2,7 +2,7 @@
 
 Protocol research and firmware tools for Lutron lighting control systems, covering CCA (433 MHz RF), CCX (Thread/802.15.4), LEAP (processor API), and IPL (Designer integration protocol). Built on an STM32H723 + CC1101 + nRF52840 platform with TypeScript host tooling.
 
-Supports Phoenix, Caseta, and Vive product families.
+Supports all product families.
 
 <img src="docs/img/openlutron-cli.png" alt="openlutron CLI decoding live CCA and CCX traffic" width="100%">
 
@@ -154,14 +154,6 @@ Thread credentials come from LEAP dump data (`data/leap-*.json`) rather than sta
 - Entropy512's Lutron RF research: [github.com/Entropy512/lutron_hacks](https://github.com/Entropy512/lutron_hacks) — RF parameters, 8N1 async-serial framing (CC1101 receiver), packet structure, and the CRC-16 polynomial (0xCA0F) and packet-length rule recovered from the Caseta bridge's STM32 coprocessor firmware
 - Ceady's wireless interface documentation: [hackaday.io/project/2291](https://hackaday.io/project/2291-integrated-room-sunrise-simulator/log/7223-the-wireless-interface)
 
-## Future Work
-
-- Native Vive cross-compatibility. The custom bridge handles this at the application layer, but native pairing requires flashing the Caseta NCP with Vive (link type 30) CCA instead of Caseta/HWQS (type 9/11). So far only MRF2/MRF2S devices have paired natively.
-- Harden `LeapConnection` (`lib/leap-client.ts`) for long-running use: periodic `/server/1/status/ping` heartbeat + auto-reconnect on disconnect, bulk `/zone/status` and `/area/status` subscriptions instead of per-zone, typed error classes (`BridgeResponseError`, `BridgeDisconnectedError`), UUID ClientTags. Patterns to borrow from [gurumitts/pylutron-caseta](https://github.com/gurumitts/pylutron-caseta). Matters most for the CCX→WiZ bridge, which currently has no LEAP-side watchdog.
-- Port a LEAP pairing helper (port 8083 CSR flow from `pylutron-caseta/pairing.py`) so tools can enroll their own client certs instead of copying them out of the Designer VM.
-- Fork `pylutron-caseta` to add RA3/HWQS scene support (`/areascene` + `/preset/{id}/presetassignment` for target levels), timeclock/event exposure, and optional CCX Thread credential extraction — lets Home Assistant surface scenes and bridge pairing for RA3 processors.
-
 ## License
 
-Research, interoperability, and repair of hardware we own. Not affiliated with
-Lutron Electronics.
+Research, interoperability, and repair of hardware we own. Not affiliated with Lutron Electronics.
