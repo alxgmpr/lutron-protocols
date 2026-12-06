@@ -371,6 +371,13 @@ typically called from runtime code (button received, level changed) rather than
 from inbound IPC, but they still pass through this dispatch with the `E1`/`E2`
 prefix to distinguish event direction.
 
+> **Conflicting evidence from the Wink Hub (coproc fw 3.1.2):** there `0xE203` is a
+> host-issued **Ping** (reply `0xE204`, Status byte) and `0xE205` is the host-issued
+> **SetFunctionTestsComplete** (reply `0xE206`), confirmed by `lutron-core` class names and
+> a live capture. The Wink firmware numbers its other opcodes differently (steps of 3), but
+> the `0xE2xx` requests likely mean the same here. See
+> [wink-hub.md](wink-hub.md#application-layer).
+
 **v02.10-only additions (6 new entries):**
 
 | Cmd ID | Len | Handler | Likely role |

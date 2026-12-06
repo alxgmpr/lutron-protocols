@@ -39,6 +39,10 @@ Three variants of this cipher have been seen:
   (second EFR32). Blobs start at offsets the SmartBridge's narrow search misses;
   the S19 extraction/deobfuscation tool's `extract_multi_continuous_blobs()` walker scans the
   full binary trying multiple `key0` candidates.
+- **Wink Hub 1** (0.3 MB binary, coproc fw 03.01.02): `key0=0x51` (81), derived at runtime
+  as `0x30EE % 95`; continuous key, single blob at `0x1923C`, and unlike the SmartBridge the
+  blob **does** start with an S0 record (`bin/CoProcApplication/…`). See
+  [wink-hub.md](wink-hub.md#coprocessor-firmware-312).
 
 The 6 MB caseta-ra2select-bundled binary (if any) and vive (production) binaries
 remain unsolved.
