@@ -33,10 +33,13 @@ This project started with Caseta CCA radios and expanded into reverse engineerin
 
 <img width="461" alt="image" src="https://github.com/user-attachments/assets/11533b74-ef90-4847-9f7d-609a5c813bd4" />
 
-```
-  CC1101 (433 MHz CCA)  ──┐                                ┌── UART shell (ST-LINK VCP)
-                          ├── STM32H723 Nucleo (FreeRTOS) ─┤
-  nRF52840 (Thread CCX) ──┘   Ethernet, UDP :9433          └── Stream → CLI (cli/openlutron.ts)
+```mermaid
+flowchart LR
+    cc1101["CC1101<br/>433 MHz CCA"] --- mcu
+    nrf["nRF52840<br/>Thread CCX"] --- mcu
+    mcu["openlutron<br/>STM32H723 Nucleo<br/>FreeRTOS"]
+    mcu -- "ST-LINK VCP" --> shell["UART shell"]
+    mcu -- "Ethernet · UDP :9433" --> cli["Stream → CLI<br/>cli/openlutron.ts"]
 ```
 
 The Nucleo board hosts two radios: a CC1101 for CCA (433 MHz FSK) and an nRF52840 NCP for CCX (Thread/802.15.4 at 2.4 GHz). The host CLI connects over UDP for packet display, protocol decoding, and command dispatch.
