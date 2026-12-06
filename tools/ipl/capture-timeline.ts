@@ -20,10 +20,10 @@
  *   - Event-loop batching magnitude (how much radioTs order diverges from ts order)
  *
  * Usage:
- *   npx tsx tools/capture-timeline.ts capture.ndjson
- *   npx tsx tools/capture-timeline.ts capture.ndjson --no-heartbeat
- *   npx tsx tools/capture-timeline.ts capture.ndjson --around 171411 --window 3000
- *   npx tsx tools/capture-timeline.ts capture.ndjson --stats
+ *   npx tsx tools/ipl/capture-timeline.ts capture.ndjson
+ *   npx tsx tools/ipl/capture-timeline.ts capture.ndjson --no-heartbeat
+ *   npx tsx tools/ipl/capture-timeline.ts capture.ndjson --around 171411 --window 3000
+ *   npx tsx tools/ipl/capture-timeline.ts capture.ndjson --stats
  */
 
 import { readFileSync } from "fs";

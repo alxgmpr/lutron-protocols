@@ -1,23 +1,23 @@
 # Infrastructure & Environment Notes
 
-*Network topology, device IPs, and environment details for the lab setup.*
+*Network topology and environment details for the lab setup. Addresses live in `config.json`, not here.*
 
 ## Network Topology
 
-| Device | IP | Notes |
-|--------|-----|-------|
-| Designer VM | `ssh alex@192.168.64.4` | UTM Shared Network (NAT), key auth |
-| Mac (from VM) | `192.168.64.1` | Stable gateway |
-| RA3 Processor | 10.0.0.1 | LEAP v3.247, Ethernet on managed switch |
-| Caseta Bridge | 10.0.0.2 | LEAP v1.123 |
-| Nucleo STM32 | 10.0.0.3 | TCP:9433 stream |
+| Device | Notes |
+|--------|-------|
+| Designer VM | UTM Shared Network (NAT), SSH key auth |
+| Mac (from VM) | the UTM NAT gateway, stable |
+| RA3 Processor | LEAP v3.247, Ethernet on managed switch |
+| Caseta Bridge | LEAP v1.123 |
+| openlutron board | TCP:9433 stream |
 
 VM uses UTM Shared Network mode (NAT through Mac) — stable IPs regardless of wifi network.
 Managed switch supports port mirroring for LAN capture.
 
 ## LEAP Infrastructure
 
-- Two processors: RA3 (10.0.0.1, v03.247) and Caseta (10.0.0.2, v01.123)
+- Two processors: RA3 (v03.247) and Caseta (v01.123)
 - LEAP API is **read-write**, `lib/leap-client.ts` auto-detects RA3 vs Caseta
 - **Cloud LEAP Proxy**: `api.iot.lutron.io/api/v2/leap/{bridge-id}` relays ANY LEAP command
 - **Key URL**: `/link/{id}/associatedlinknode/expanded` — ALL devices + firmware in one call
@@ -85,8 +85,8 @@ Managed switch supports port mirroring for LAN capture.
 ## LEAP Infrastructure
 
 ### Multi-Processor Setup
-- **RA3** at 10.0.0.1 (LEAP v3.247) — certs: `lutron-ra3-*`
-- **Caseta** at 10.0.0.2 (LEAP v1.123) — certs: `lutron-caseta-*`
+- **RA3** (LEAP v3.247) — certs: `lutron-ra3-*`
+- **Caseta** (LEAP v1.123) — certs: `lutron-caseta-*`
 
 ### LEAP API is Read-Write (CORRECTED 2026-02-15)
 - `CreateRequest` to `/zone/{id}/commandprocessor` with `GoToLevel` returns `201 Created`

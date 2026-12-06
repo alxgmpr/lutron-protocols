@@ -2,7 +2,7 @@
  * CCX Network Configuration
  *
  * Auto-loads from LEAP dump files in data/leap-*.json.
- * Generate with: npx tsx tools/leap-dump.ts
+ * Generate with: npx tsx tools/leap/leap-dump.ts
  * Or refresh from CLI: npx tsx cli/openlutron.ts --update-leap
  */
 

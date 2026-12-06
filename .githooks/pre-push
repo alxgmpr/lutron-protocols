@@ -77,7 +77,13 @@ if [ "$unknown_scope" -eq 0 ]; then
   else
     run_firmware=0
   fi
-  if [ "$run_ts" -eq 0 ] && [ "$run_firmware" -eq 0 ]; then
+  # Markdown and agent text are checked by the agent-text drift step below.
+  if echo "$changed" | grep -qE '\.md$|^\.claude/'; then
+    run_docs=1
+  else
+    run_docs=0
+  fi
+  if [ "$run_ts" -eq 0 ] && [ "$run_firmware" -eq 0 ] && [ "$run_docs" -eq 0 ]; then
     elapsed=$(( $(date +%s) - t_start ))
     echo "✅ No code paths changed in this push — nothing to verify (${elapsed}s)."
     exit 0
@@ -101,6 +107,10 @@ start_check() {
 
 echo "Pre-push checks (binaries: $bin)"
 [ "$unknown_scope" -eq 1 ] && echo "  Scope: unknown — running all checks."
+
+# CLAUDE.md and .claude/skills are gitignored, so CI never sees them: check
+# them here on every push that runs checks.
+start_check agenttext "agent-text drift" "$bin/tsx" tools/check-agent-text.ts
 
 if [ "$run_ts" -eq 1 ]; then
   start_check biome "biome lint"   "$bin/biome" check .
@@ -137,6 +147,7 @@ report() {
   fi
 }
 
+report agenttext "agent-text drift"
 report biome   "biome lint"
 report tsc     "typecheck"
 report fwfmt   "firmware format-check"

@@ -456,7 +456,7 @@ the SED polling interval.
 
 Legacy path, still useful when the Nucleo isn't attached:
 ```bash
-ssh root@10.0.0.1 "zcat /var/log/ccx-diagnostics-log.0.gz | head -20"
+ssh root@<ra3-ip> "zcat /var/log/ccx-diagnostics-log.0.gz | head -20"
 ```
 Output format:
 ```

@@ -15,11 +15,11 @@
  *   - MLE (UDP 19788) for network maintenance
  *
  * Usage:
- *   npx tsx tools/ccx-fw-capture.ts --live
- *   npx tsx tools/ccx-fw-capture.ts --live --duration 900
- *   npx tsx tools/ccx-fw-capture.ts --live --target <eui64>
- *   npx tsx tools/ccx-fw-capture.ts --file <capture.pcapng>
- *   npx tsx tools/ccx-fw-capture.ts --file <capture.pcapng> --extract
+ *   npx tsx tools/ccx/ccx-fw-capture.ts --live
+ *   npx tsx tools/ccx/ccx-fw-capture.ts --live --duration 900
+ *   npx tsx tools/ccx/ccx-fw-capture.ts --live --target <eui64>
+ *   npx tsx tools/ccx/ccx-fw-capture.ts --file <capture.pcapng>
+ *   npx tsx tools/ccx/ccx-fw-capture.ts --file <capture.pcapng> --extract
  */
 
 import { Decoder } from "cbor-x";
@@ -63,11 +63,11 @@ Decodes MCUboot SMP image upload frames (CBOR offset+data chunks) and
 reconstructs the firmware image ordered by offset.
 
 Usage:
-  npx tsx tools/ccx-fw-capture.ts --live                    Live capture (all traffic)
-  npx tsx tools/ccx-fw-capture.ts --live --duration 1200    Capture for 20 minutes
-  npx tsx tools/ccx-fw-capture.ts --live --target <eui64>   Filter display to target device
-  npx tsx tools/ccx-fw-capture.ts --file <pcapng>           Analyze existing capture
-  npx tsx tools/ccx-fw-capture.ts --file <pcapng> --extract Extract firmware via SMP decode
+  npx tsx tools/ccx/ccx-fw-capture.ts --live                    Live capture (all traffic)
+  npx tsx tools/ccx/ccx-fw-capture.ts --live --duration 1200    Capture for 20 minutes
+  npx tsx tools/ccx/ccx-fw-capture.ts --live --target <eui64>   Filter display to target device
+  npx tsx tools/ccx/ccx-fw-capture.ts --file <pcapng>           Analyze existing capture
+  npx tsx tools/ccx/ccx-fw-capture.ts --file <pcapng> --extract Extract firmware via SMP decode
 
 Options:
   --channel <n>       802.15.4 channel (default: ${CCX_CONFIG.channel})
@@ -447,9 +447,9 @@ async function runLiveCapture() {
       console.log("---\n");
     }
     console.log(`\nPost-process with:`);
-    console.log(`  npx tsx tools/ccx-fw-capture.ts --file ${pcapFile}`);
+    console.log(`  npx tsx tools/ccx/ccx-fw-capture.ts --file ${pcapFile}`);
     console.log(
-      `  npx tsx tools/ccx-fw-capture.ts --file ${pcapFile} --extract`,
+      `  npx tsx tools/ccx/ccx-fw-capture.ts --file ${pcapFile} --extract`,
     );
   });
 }
@@ -694,12 +694,12 @@ async function analyzeFile(pcapFile: string) {
   } else {
     console.log(`\nTo extract firmware data, run:`);
     console.log(
-      `  npx tsx tools/ccx-fw-capture.ts --file "${pcapFile}" --extract`,
+      `  npx tsx tools/ccx/ccx-fw-capture.ts --file "${pcapFile}" --extract`,
     );
     if (sortedEuis.length > 0) {
       const topEui = sortedEuis[0][0];
       console.log(
-        `  npx tsx tools/ccx-fw-capture.ts --file "${pcapFile}" --extract --target ${topEui}`,
+        `  npx tsx tools/ccx/ccx-fw-capture.ts --file "${pcapFile}" --extract --target ${topEui}`,
       );
     }
   }

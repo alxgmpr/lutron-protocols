@@ -5,8 +5,8 @@
 ## Source
 
 `com.lutron.lsb` v26.1.0.4, decompiled with jadx. Cross-referenced with live
-probing of RA3 processor (10.0.0.1, firmware 26.01.13f000) and Caseta bridge
-(10.0.0.2, probed 2026-03-06).
+probing of the RA3 processor (firmware 26.01.13f000) and Caseta bridge
+(probed 2026-03-06).
 
 ## Overview
 

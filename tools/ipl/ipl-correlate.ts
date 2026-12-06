@@ -14,12 +14,12 @@
  *     sorted by monotonic time, with signed µs delta from the IPL event
  *
  * Usage:
- *   npx tsx tools/ipl-correlate.ts capture.ndjson
- *   npx tsx tools/ipl-correlate.ts capture.ndjson --pre 50 --post 50   # µs window
- *   npx tsx tools/ipl-correlate.ts capture.ndjson --op 13              # GoToLevel only
- *   npx tsx tools/ipl-correlate.ts capture.ndjson --msg Command
- *   npx tsx tools/ipl-correlate.ts capture.ndjson --sources sniff,ccx
- *   npx tsx tools/ipl-correlate.ts capture.ndjson --ns                 # display ns
+ *   npx tsx tools/ipl/ipl-correlate.ts capture.ndjson
+ *   npx tsx tools/ipl/ipl-correlate.ts capture.ndjson --pre 50 --post 50   # µs window
+ *   npx tsx tools/ipl/ipl-correlate.ts capture.ndjson --op 13              # GoToLevel only
+ *   npx tsx tools/ipl/ipl-correlate.ts capture.ndjson --msg Command
+ *   npx tsx tools/ipl/ipl-correlate.ts capture.ndjson --sources sniff,ccx
+ *   npx tsx tools/ipl/ipl-correlate.ts capture.ndjson --ns                 # display ns
  */
 
 import { readFileSync } from "fs";

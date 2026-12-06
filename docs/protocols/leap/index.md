@@ -1259,7 +1259,7 @@ See `memory/leap-probing.md` for full probe results.
 
 ### Subscription Pushes
 
-Captured live against RA3 10.1.9.2 (ClientVersion 3.249) by
+Captured live against the RA3 processor (ClientVersion 3.249) by
 `tools/leap/leap-push-probe.ts`, which subscribes and then drives a zone itself
 so there is real state movement to push. Earlier subscribe captures observed
 zero frames only because nothing in the house changed during the hold window.
@@ -1302,7 +1302,7 @@ re-derive the tag routing:
 ```ts
 import { LeapConnection, pushItems } from "./lib/leap-client";
 
-const conn = new LeapConnection({ host: "10.1.9.2" });
+const conn = new LeapConnection({ host: "<ra3-ip>" });
 await conn.connect();
 
 const sub = await conn.subscribe("/zone/status", (push) => {
@@ -1790,7 +1790,7 @@ fields — a required `CommandType` discriminator plus 56 optional fields, of wh
 `*Parameters` shapes (one per command family), plus a generic `Parameter` array and a
 `GenerateLogPackageSession` field. A client sets `CommandType` and populates the one matching
 field; the rest stay absent. It is not a `oneOf` discriminated union. See the LEAP OpenAPI spec
-repo's `docs/mapping.md` ("The flat `Command` model") for the full field-by-field mapping and
+repo's mapping doc ("The flat `Command` model") for the full field-by-field mapping and
 which `CommandType` values are confirmed against which `*Parameters` field.
 
 | Class | URL Pattern | Used By |
@@ -2022,7 +2022,7 @@ This metadata is NOT required for AddressDevice to succeed (tested without it).
 
 ## Network Topology Reference
 
-- RA3 Processor: 10.0.0.1 (LEAP port 8081, TLS)
+- RA3 Processor: `<ra3-ip>` (LEAP port 8081, TLS)
 - CCX Link: /link/437 (ClearConnectTypeX)
 - Thread: channel 25, PAN ID 0xXXXX, mesh-local fd00::/64
 - Processor RLOC: 0x3800 → fd00::ff:fe00:3800
@@ -2031,7 +2031,7 @@ This metadata is NOT required for AddressDevice to succeed (tested without it).
 
 ### Overview
 
-Probed all known LEAP routes on both RA3 (10.0.0.1) and Caseta (10.0.0.2) processors.
+Probed all known LEAP routes on both the RA3 and Caseta processors.
 Key finding: **Caseta exposes rich config endpoints, RA3 does not** — RA3 config is done
 via Lutron Designer, not LEAP.
 
@@ -2264,14 +2264,8 @@ Note: Last digit may encode AddressedState (1=unaddressed, 2=addressed)
 - `LinkNode.LinkType`: "RF" (CCA) or "ClearConnectTypeX" (CCX)
 - `RFProperties.ChannelSet.Frequency`: "434" (CCA, from Caseta bridge expanded)
 
-### Probe Scripts Created
-- `tools/leap-probe.ts` — bulk route availability test
-- `tools/leap-probe-deep.ts` — follow hrefs for device/zone details
-- `tools/leap-probe-config.ts` — device config, presets, scenes
-- `tools/leap-probe-sub.ts` — sub-resources (device rules, link nodes, firmware)
-- `tools/leap-probe-tuning.ts` — zone tuning/phase/dimming curves
-- `tools/leap-probe-ra3.ts` — RA3-specific area walk exploration
-- `tools/leap-probe-detail.ts` — preset assignments, programming models, timers
+### Probe Scripts
+The early probe scripts (bulk route availability, href following, config/presets, sub-resources, tuning, RA3 area walk, preset/programming detail) have been removed; `tools/leap/leap-explore.ts` and `tools/leap/leap-spec-probe.ts` cover this ground now.
 
 ### Vive LEAP Dump — Field-Casing Caveat
 
@@ -2312,8 +2306,8 @@ collection paths that the wire actually serves with a slash:
 | `/systemaway` | `/system/away` |
 
 (`/device/status` and `/system/away` both appear verbatim with a real status code —
-204/200 depending on system — in `data/leap-explore-10.1.1.133-2026-03-06.json` and
-`data/leap-explore-10.1.9.3-2026-03-06.json`.)
+204/200 depending on system — in each processor's
+`data/leap-explore-<host>-2026-03-06.json`.)
 
 A related but **unconfirmed** case: the extraction also emits a family of
 `...WithExplicitPaging` / `...WithImplicitPaging` identifiers that render as literal paths
@@ -2353,7 +2347,7 @@ no `Zones`, `Devices`, `Buttons`, etc. — so this can't be fixed by pointing at
 the extraction missed. The plural wrapper is a wire-only convention the firmware itself never
 models as a named type.
 
-Source for this section: LEAP OpenAPI spec repo's `docs/mapping.md` ("Collection GETs and the
+Source for this section: LEAP OpenAPI spec repo's mapping doc ("Collection GETs and the
 singular/plural defect", "Mangled collection and reordered paths"), cross-checked directly
 against `data/firmware-re/leap-routes.json` and `data/firmware-re/leap-types.json` in this
 repository.

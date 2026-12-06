@@ -7,8 +7,8 @@
  * Supports sending shell commands to the Nucleo (type and press Enter).
  *
  * Usage:
- *   npx tsx tools/cca-capture.ts [name]               # capture only
- *   npx tsx tools/cca-capture.ts dvrf-test --raw       # include raw hex in stdout
+ *   npx tsx tools/cca/cca-capture.ts [name]               # capture only
+ *   npx tsx tools/cca/cca-capture.ts dvrf-test --raw       # include raw hex in stdout
  *
  * While running, type any Nucleo shell command and press Enter:
  *   cca beacon 00000001 60    — start 60s discovery beacon
