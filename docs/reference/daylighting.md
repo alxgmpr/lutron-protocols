@@ -105,14 +105,14 @@ ControlStation (5134) "RF Daylight Sensor 001"
 
 ### LEAP Behavior
 
-**RA3 processor (10.0.0.1)**:
+**RA3 processor**:
 - Sensor appears as `RPSDaylightSensor` type, device ID 5136, area "Office"
 - `/photosensor` -> "400 BadRequest: This request is not supported"
 - `/sensor` -> "400 BadRequest: This request is not supported"
 - `/daylightinggainsettings` -> NOT exposed on area endpoints at all
 - `/occupancysensorsettings` -> NOT exposed either
 
-**Caseta (10.0.0.2)**:
+**Caseta**:
 - DOES expose `DaylightingGainSettings` -> `/area/{id}/daylightinggainsettings` for every area
 - DOES expose `OccupancySensorSettings` -> `/area/{id}/occupancysensorsettings`
 - Suggests Caseta firmware has a simpler version of the control loop

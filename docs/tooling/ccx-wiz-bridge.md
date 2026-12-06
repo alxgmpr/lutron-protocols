@@ -743,16 +743,16 @@ Source in `bridge/openlutron-addon/`, entry point `bridge/openlutron-main.ts`.
 
 The original, kept while the openlutron path proves itself on hardware.
 
-**Access:** SMB at `smb://10.0.0.4` exposes `/addons`, `/config`, `/share`. SSH via HA SSH addon.
+**Access:** SMB at `smb://<ha-ip>` exposes `/addons`, `/config`, `/share`. SSH via HA SSH addon.
 
 **Add-on location:** `/addons/local/ccx-bridge/` (self-contained: full source + package.json + Dockerfile)
 
 **Config:** Entirely in HA add-on settings UI — pairings (zone_id + wiz_ips[] + warm_dimming), Thread channel/key, warm dim curve, dim scaling, WiZ port, sniffer device. Stored in `/data/options.json` by HA supervisor.
 
-**LEAP data:** Copied to `/config/ccx-bridge/` on HA (leap-10.0.0.1.json, preset-zones.json, ccx-device-map.json). Updated via deploy script.
+**LEAP data:** Copied to `/config/ccx-bridge/` on HA (leap-<ra3-ip>.json, preset-zones.json, ccx-device-map.json). Updated via deploy script.
 
 **Deploy workflow:**
-1. Mount SMB: `open smb://10.0.0.4` → mount "config" and "addons"
+1. Mount SMB: `open smb://<ha-ip>` → mount "config" and "addons"
 2. Run `./bridge/deploy-ha.sh /Volumes/config /Volumes/addons`
 3. HA UI → Settings → Add-ons → Check for updates → Rebuild
 4. Configure Thread channel (25) + master key in add-on config
@@ -767,7 +767,7 @@ HA OS doesn't expose Docker directly — must use local add-on format in `/addon
 
 ## WiZ Bulb Integration
 
-Wiz bulb at **10.0.0.50** bridged to Lutron CCX zone 5147 (Hallway Table Lamp).
+A WiZ bulb bridged to Lutron CCX zone 5147 (Hallway Table Lamp).
 
 - MAC: `a0b1c2d3e4f7`, homeId: `12345678`, module: `ESP24_SHRGB_01`, firmware: `1.36.1`
 - UDP port 38899, JSON protocol

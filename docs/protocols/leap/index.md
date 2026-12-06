@@ -1259,7 +1259,7 @@ See `memory/leap-probing.md` for full probe results.
 
 ### Subscription Pushes
 
-Captured live against RA3 10.1.9.2 (ClientVersion 3.249) by
+Captured live against the RA3 processor (ClientVersion 3.249) by
 `tools/leap/leap-push-probe.ts`, which subscribes and then drives a zone itself
 so there is real state movement to push. Earlier subscribe captures observed
 zero frames only because nothing in the house changed during the hold window.
@@ -1302,7 +1302,7 @@ re-derive the tag routing:
 ```ts
 import { LeapConnection, pushItems } from "./lib/leap-client";
 
-const conn = new LeapConnection({ host: "10.1.9.2" });
+const conn = new LeapConnection({ host: "<ra3-ip>" });
 await conn.connect();
 
 const sub = await conn.subscribe("/zone/status", (push) => {
@@ -2022,7 +2022,7 @@ This metadata is NOT required for AddressDevice to succeed (tested without it).
 
 ## Network Topology Reference
 
-- RA3 Processor: 10.0.0.1 (LEAP port 8081, TLS)
+- RA3 Processor: `<ra3-ip>` (LEAP port 8081, TLS)
 - CCX Link: /link/437 (ClearConnectTypeX)
 - Thread: channel 25, PAN ID 0xXXXX, mesh-local fd00::/64
 - Processor RLOC: 0x3800 → fd00::ff:fe00:3800
@@ -2031,7 +2031,7 @@ This metadata is NOT required for AddressDevice to succeed (tested without it).
 
 ### Overview
 
-Probed all known LEAP routes on both RA3 (10.0.0.1) and Caseta (10.0.0.2) processors.
+Probed all known LEAP routes on both the RA3 and Caseta processors.
 Key finding: **Caseta exposes rich config endpoints, RA3 does not** — RA3 config is done
 via Lutron Designer, not LEAP.
 
@@ -2306,8 +2306,8 @@ collection paths that the wire actually serves with a slash:
 | `/systemaway` | `/system/away` |
 
 (`/device/status` and `/system/away` both appear verbatim with a real status code —
-204/200 depending on system — in `data/leap-explore-10.1.1.133-2026-03-06.json` and
-`data/leap-explore-10.1.9.3-2026-03-06.json`.)
+204/200 depending on system — in each processor's
+`data/leap-explore-<host>-2026-03-06.json`.)
 
 A related but **unconfirmed** case: the extraction also emits a family of
 `...WithExplicitPaging` / `...WithImplicitPaging` identifiers that render as literal paths

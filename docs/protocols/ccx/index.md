@@ -761,7 +761,7 @@ To reproduce writes from STM32+nRF injection:
 - Format used successfully:
   - Source (injector): `<src-ipv6>`
   - Office keypad target: `<dst-ipv6>`
-  - Values sent: HIGH = `k4 229, k5 25`; LOW = `k4 51, k5 12` (3 repeats, 150 ms apart). The shell equivalent is `ccx coap aha <addr> <k4> <k5>`.
+  - Values sent: HIGH = `k4 229, k5 25`; LOW = `k4 51, k5 12` (3 repeats, 150 ms apart). The shell equivalent is `ccx coap led <addr> <k4> <k5>`, which PUTs `/cg/db/ct/c/AHA`.
 
 The CoAP sender used for these writes has been removed; `tools/ccx/aha-brightness.ts` now sets AHA (`--active`/`--inactive`) by RLOC.
 

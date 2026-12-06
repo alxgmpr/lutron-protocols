@@ -323,7 +323,7 @@ UPDATE dbo.tblProcessor SET SerialNumberState = 2;
 |-------|-------|
 | Processor MAC | `a0:b1:c2:d3:e4:f5` |
 | Processor Serial | `100000001` |
-| Processor IP | `10.0.0.1` |
+| Processor IP | `<ra3-ip>` |
 | CCA SubnetAddress | `33495` (0x82D7), Channel 26 |
 | CCX Channel | 25 |
 | CCX PanID | 12345 (0xXXXX) |

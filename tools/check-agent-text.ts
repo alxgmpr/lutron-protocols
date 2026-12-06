@@ -9,7 +9,8 @@
  * Checked in each file:
  *   - backticked repo paths (`firmware/src/x.c`, `tools/**.ts`) exist
  *   - `npm run <script>` names a script in package.json
- *   - `make <target>` / `make -C firmware <target>` names a firmware Makefile target
+ *   - `make <target>` / `make -C firmware <target>`, in backticks or a fenced
+ *     block, names a firmware Makefile target
  *   - banned commands: Bun (the repo runs on Node + tsx), raw venv/pip (uv only)
  *
  * Tracked files are checked in CI. CLAUDE.md, AGENTS.md and .claude/skills are
@@ -20,7 +21,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,7 +58,7 @@ const RUNTIME_PATHS = [
 
 const BANNED: { re: RegExp; why: string }[] = [
   {
-    re: /\bbun (run|x|install)\b|\bBun\.\w/,
+    re: /\bbunx\b|\bbun (run|x|install|add|test|build)\b|\bbun [\w./-]+\.tsx?\b|\bBun\.\w/,
     why: "Bun: this repo runs on Node + tsx",
   },
   { re: /python3? -m venv\b/, why: "raw venv: use `uv venv`" },
@@ -94,9 +95,15 @@ export function checkText(file: string, text: string): Finding[] {
   const known = scripts();
   const targets = makeTargets();
   const lines = text.split("\n");
+  let inFence = false;
   lines.forEach((line, i) => {
     const at = (message: string) =>
       findings.push({ file, line: i + 1, message });
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    // Commands only: a fenced line, or the backticked spans of a prose line.
+    const code = inFence
+      ? line
+      : [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]).join("\n");
 
     for (const { re, why } of BANNED) if (re.test(line)) at(why);
 
@@ -105,8 +112,9 @@ export function checkText(file: string, text: string): Finding[] {
     }
 
     // `make X` run in firmware/: either `cd firmware && make X` or `make -C firmware X`
-    // or a bare `make X` inside a firmware-scoped doc line.
-    for (const m of line.matchAll(
+    // or a bare `make X` inside a firmware-scoped doc line. Prose "make sure"
+    // is not a command, so only code is read.
+    for (const m of code.matchAll(
       /(?<![\w-])make (?:-C firmware )?([a-z][a-z0-9_-]*)/g,
     )) {
       const firmwareContext =
@@ -182,5 +190,10 @@ function main() {
   process.exit(findings.length ? 1 : 0);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])
+// Compare real paths: Node resolves symlinks in import.meta.url but not in
+// argv[1], so a repo reached through a symlink (/tmp on macOS) would skip main().
+if (
+  process.argv[1] &&
+  realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])
+)
   main();

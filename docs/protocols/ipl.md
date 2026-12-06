@@ -383,7 +383,7 @@ uint16 BE  delay               (quarter-seconds)
 `const ushort MAX_LEVEL = 65279` (0xFEFF). `const ushort FadeTime = 0` and
 `Delay = 0` are the GoToLevelCommand defaults.
 
-Verified end-to-end on 2026-04-19 against RA3 @ 10.1.1.133 using `tools/ipl/ipl-cmd.ts`:
+Verified end-to-end on 2026-04-19 against the RA3 processor using `tools/ipl/ipl-cmd.ts`:
 `gotolevel 546 50 1 0` drove zone 546 "Standing Desk Lamps" to 50% with a 1s fade and
 got a `Telemetry/Runtime` feedback frame back with `obj=0x0222 prop=0x000F val=0x7F80`.
 
