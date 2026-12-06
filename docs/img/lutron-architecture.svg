@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1205" width="1280" height="1205" role="img" aria-labelledby="ttl dsc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 72 1280 1133" width="1280" height="1133" role="img" aria-labelledby="ttl dsc">
 <title id="ttl">Lutron systems map</title><desc id="dsc">Layered diagram of Lutron clouds and clients, processors, coprocessors, radio links (CCA 433 MHz, CCX Thread 2.4 GHz, BLE, QS Link RS-485) and end devices, with the openlutron transceiver and host tooling that tap into them.</desc>
 <style>
 :root{--ink:#1F2328;--mute:#57606A;--fill:#8A94A3;--line:#8A94A3;--leap:#4F7DF3;--ipl:#9A6BF5;--cca:#E8751A;--ccx:#14A39A;--ble:#D9399F;--qs:#6FA32B;--cloud:#7C8CA3;--gray:#8A94A3}
@@ -6,7 +6,7 @@
 :root[data-theme="dark"]{--ink:#E6EDF3;--mute:#9DA7B3}
 text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
 .band2{fill:var(--fill);fill-opacity:.10}
-.h1{font-size:24px;font-weight:700}.h2{font-size:12.5px;fill:var(--mute)}
+
 .bl{font-size:10px;font-weight:700;letter-spacing:.04em;fill:var(--mute)}
 .t{font-size:13px;font-weight:700}.s{font-size:11px;fill:var(--mute)}
 .m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:11px;fill:var(--mute)}
@@ -21,8 +21,6 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 .axis{stroke:var(--mute);stroke-width:1}.tick{stroke:var(--cca);stroke-width:1.6}
 </style>
 <defs><marker id="a-leap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-leap"/></marker><marker id="a-ipl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-ipl"/></marker><marker id="a-cca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-cca"/></marker><marker id="a-ccx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-ccx"/></marker><marker id="a-ble" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-ble"/></marker><marker id="a-qs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-qs"/></marker><marker id="a-cloud" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-cloud"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" class="f-gray"/></marker></defs>
-<text x="20" y="38" class="h1">Lutron control stack: what this repo has mapped</text>
-<text x="20" y="60" class="h2">Cloud, processors, coprocessors, radios and end devices, with the pathways found so far. Highlighted blocks are ours.</text>
 <text x="20" y="100" class="bl">CLOUD &amp; CLIENTS</text>
 <rect x="0" y="236" width="1280" height="190" class="band2"/>
 <text x="20" y="260" class="bl">PROCESSORS</text>

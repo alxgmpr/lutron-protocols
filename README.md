@@ -4,9 +4,9 @@ Protocol research and firmware tools for Lutron lighting control systems, coveri
 
 Supports Phoenix, Caseta, and Vive product families.
 
-<p align="center"><img src="docs/img/lutron-architecture.svg" alt="Lutron control stack: cloud, processors, coprocessors, radios, end devices, and the openlutron transceiver" width="100%"></p>
-
 <img src="docs/img/openlutron-cli.png" alt="openlutron CLI decoding live CCA and CCX traffic" width="100%">
+
+<p align="center"><img src="docs/img/lutron-architecture.svg" alt="Lutron control stack: cloud, processors, coprocessors, radios, end devices, and the openlutron transceiver" width="100%"></p>
 
 ## Background
 
