@@ -250,6 +250,11 @@ const deviceClass32 = constantGroup(
       description: "3 Button Pico with Raise/Lower",
     },
     PICO_3BRL: { value: 0x01070101, description: "PJ-3BRL" },
+    PICO_4BTN_RL: {
+      value: 0x01070221,
+      description:
+        "4 Button Pico on/raise/lower/off (PJ2-4B-XXX-L01), not in the Wink catalogue",
+    },
     SUPER_PICO: { value: 0x01150101, description: "Super Pico" },
     QS_ROLLER_SHADE: { value: 0x03040101, description: "RF QS Roller Shade" },
     VENETIAN_BLIND: { value: 0x03050101, description: "RF Venetian Blind" },
