@@ -225,7 +225,8 @@ const qsComp = constantGroup("QsComp", "Component types", "QS_COMP_", {
   SCENE: { value: 0x40 },
 });
 
-// Full 32-bit DeviceClass values from Wink Hub lutron-db.sqlite firmware dump.
+// Full 32-bit DeviceClass values, from the Wink Hub lutron-db.sqlite firmware dump
+// unless the entry says otherwise (some were captured from live devices).
 // Structure: [category].[subcategory].[variant].[model]
 // Mask 0xFFFF0000 = match cat+subcat, 0xFFFF00FF = match cat+subcat+model (picos)
 const deviceClass32 = constantGroup(
@@ -250,6 +251,11 @@ const deviceClass32 = constantGroup(
       description: "3 Button Pico with Raise/Lower",
     },
     PICO_3BRL: { value: 0x01070101, description: "PJ-3BRL" },
+    PICO_4BTN_RL: {
+      value: 0x01070221,
+      description:
+        "4 Button Pico on/raise/lower/off (PJ2-4B-XXX-L01), not in the Wink catalogue",
+    },
     SUPER_PICO: { value: 0x01150101, description: "Super Pico" },
     QS_ROLLER_SHADE: { value: 0x03040101, description: "RF QS Roller Shade" },
     VENETIAN_BLIND: { value: 0x03050101, description: "RF Venetian Blind" },
@@ -1689,7 +1695,7 @@ const deviceFingerprints: StringLookup<DeviceFingerprint> = {
     category: "pico",
     packetTypes: ["PAIR_B8", "PAIR_B9", "PAIR_BA", "PAIR_BB"],
     bytes: { 30: 0x02, 37: 0x02, 38: 0x21 },
-    models: ["PJ2-4B-XX-L01"],
+    models: ["PJ2-4B-XXX-L01"],
   },
   "pico-4btn-cooking": {
     name: "4-btn cooking Pico",

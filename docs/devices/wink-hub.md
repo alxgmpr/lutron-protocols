@@ -161,16 +161,42 @@ Registered command parsers:
 Binary messages with 16-bit command IDs at offset 0-1 (big-endian).
 
 #### REPORT_EVENT (0x500)
+Captured 2026-12-06 from a 4-button Pico (class `0x01070221`, buttons on / raise / lower /
+off on components 8 / 9 / 10 / 11) through a pty relay between `lutron-core` and the coproc
+UART. Every press and every release is one report:
+
 ```
 Offset  Size  Field
 0-1     2     Command ID (0x0500)
-2       1     Link Address
+2       1     Sequence (cycles 0x81-0x84)
 3-6     4     Serial Number (big-endian)
-7-8     2     Event Type (big-endian)
-9       1     Component Number
+7-8     2     Component Number (big-endian)
+9       1     Action (0 = press, 1 = release)
 10      1     Payload length
-11+     var   Event payload
+11+     var   Payload (empty for Pico buttons)
 ```
+
+```
+05 00 81 SS SS SS SS 00 08 00 00   on pressed
+05 00 82 SS SS SS SS 00 08 01 00   on released
+```
+
+A held button is a press and, later, a release. An earlier static-RE reading of this
+message (link address at 2, event type at 7-8, component at 9) did not match the capture.
+
+`lutron-core` does not forward these to its JSON clients: its only client output is
+replies and `RuntimePropertyUpdate`. For a component missing from its DB it logs
+"Could not find a component record".
+
+The coproc follows each report with the programmed action:
+
+| Frame | When |
+|---|---|
+| `0501 seq serial 0020 0000` | on released (preset 0x20) |
+| `0501 seq serial 0021 0000` | off released (preset 0x21) |
+| `050D seq serial` | raise pressed |
+| `0510 seq serial` | lower pressed |
+| `0513 seq serial ...` | raise/lower released (stop); trailing bytes not decoded |
 
 #### REPORT_PROPERTY_UPDATE (0x521)
 ```
@@ -288,6 +314,12 @@ Byte 3 (LSB): Model number
   Most others: 0x01
 ```
 
+A 4-button on/raise/lower/off Pico (PJ2-4B-XXX-L01) reports class `0x01070221`. Model
+`0x21` matches no `SupportedDevices` row in the stock catalogue, so `AddressDevice`
+fails with Status 12 until a `DeviceInfo` row for it is added. Its bytes 2-3 (`02 21`)
+are the same values as bytes 37-38 of the `pico-4btn-rl` pairing fingerprint in
+`cca.protocol.ts`.
+
 DeviceClassMask determines matching:
 - `0xFFFF0000` = match category + sub-category (most devices)
 - `0xFFFF00FF` = match category + sub-category + model, skip variant (Picos)
@@ -326,6 +358,14 @@ Key queries:
 - RuntimePropertyType: 1=Level, 43=Tilt
 
 ## Pairing State Machine
+
+Over the JSON API (`lutron-core` 00.06.00): `RequestEnterAddressingMode` →
+`AddressingModeResponse` {Status 0}. The held device arrives as `DevicePresentResponse`
+{SerialNumber, DeviceClass, LinkAddress 0x7F, FirmwareRevision "255.255", Status 3}, not
+as `ReportDeviceOOB`. Then `RequestAddressDevice` {Name, SerialNumber, DeviceClass} →
+`AddressDeviceResponse` (Status 0, or 12 when the class matches no `SupportedDevices`
+row), and `lutron-core` leaves addressing mode itself. `RequestUnaddressDevice`
+{SerialNumber} → `UnaddressDeviceResponse` {Status 0}. Replies go to every connected client.
 
 Full flow from coproc command IDs:
 1. Enter addressing mode (0x101/0x102)
