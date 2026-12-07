@@ -225,7 +225,8 @@ const qsComp = constantGroup("QsComp", "Component types", "QS_COMP_", {
   SCENE: { value: 0x40 },
 });
 
-// Full 32-bit DeviceClass values from Wink Hub lutron-db.sqlite firmware dump.
+// Full 32-bit DeviceClass values, from the Wink Hub lutron-db.sqlite firmware dump
+// unless the entry says otherwise (some were captured from live devices).
 // Structure: [category].[subcategory].[variant].[model]
 // Mask 0xFFFF0000 = match cat+subcat, 0xFFFF00FF = match cat+subcat+model (picos)
 const deviceClass32 = constantGroup(
@@ -1694,7 +1695,7 @@ const deviceFingerprints: StringLookup<DeviceFingerprint> = {
     category: "pico",
     packetTypes: ["PAIR_B8", "PAIR_B9", "PAIR_BA", "PAIR_BB"],
     bytes: { 30: 0x02, 37: 0x02, 38: 0x21 },
-    models: ["PJ2-4B-XX-L01"],
+    models: ["PJ2-4B-XXX-L01"],
   },
   "pico-4btn-cooking": {
     name: "4-btn cooking Pico",
