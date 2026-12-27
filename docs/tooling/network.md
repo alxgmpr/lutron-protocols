@@ -66,7 +66,7 @@ Managed switch supports port mirroring for LAN capture.
 - **API**: POST `firmwareupdates.lutron.com:443/sources` (form-encoded, NOT JSON)
 - Creds: `lutron-bridge` / `Lutr0n@1`, params: macid, deviceclass, coderev, datestamp
 - CDN: `phoenix/final/` (RA3), `lite-heron/final/` (Caseta) on `firmware-downloads.iot.lutron.io`
-- Package: ZIP with `firmware.tar.enc` (AES-128-CBC) + RSA-wrapped key + manifest
+- Package: ZIP with `firmware.tar.enc` (AES-128-CBC) + wrapped key (symmetric on RA3, RSA on Vive) + manifest
 - See `firmware-updates.md` for details
 
 ## RA3 System Internals

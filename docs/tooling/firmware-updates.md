@@ -212,7 +212,7 @@ Both RA3 and Vive firmware use the same ZIP-based encrypted package format:
 lutron_firmware (ZIP)
 ├── firmware.tar.enc               AES-128-CBC encrypted firmware tar
 ├── key.tar
-│   ├── key.enc                    Encrypted AES key
+│   ├── key.enc                    Wrapped firmware key
 │   ├── iv.hex                     AES initialization vector (hex string)
 │   ├── algorithm                  "-aes-128-cbc"
 │   └── message_digest             "md5" (key derivation hash)
@@ -228,12 +228,11 @@ lutron_firmware (ZIP)
 ### Encryption
 
 - **Algorithm**: AES-128-CBC
-- **Key wrapping differs by product**:
-  - Vive hub: `key.enc` = 512 bytes (RSA-4096 encrypted AES key)
-  - RA3 package: `key.enc` = 48 bytes base64 (different wrapping scheme)
+- **Key wrapping differs by product**, and neither needs an RSA private key on the processor:
+  - Vive hub: `key.enc` = 512 bytes, RSA-4096. The hub recovers the key with an RSA *public* key
+    from its rootfs (`openssl pkeyutl -verifyrecover -pubin` in `decryptFile.sh`)
+  - RA3 package: uses a static symmetric key, not RSA
 - **Decryption happens on the processor** — neither Designer nor iOS app decrypt firmware
-- The processor's RSA private key decrypts `key.enc` to recover the AES key, then
-  decrypts `firmware.tar.enc` with that key + `iv.hex`
 
 ### Extracted Packages
 
@@ -472,8 +471,6 @@ for QS keypads, shades, dimmers, panels, DMX interfaces, thermostats, IR eyes, e
 
 ## Open Questions
 
-- **Firmware decryption**: Processor's RSA private key needed to unwrap `key.enc`.
-  Could potentially be extracted via SSH to processor or from a firmware dump.
 - **CDN URL format**: Returned URLs 404 — may need file extension, auth headers,
   or different path construction than what the server returns
 - **CCA OTA protocol**: What RF packet types are used for 433MHz firmware updates?

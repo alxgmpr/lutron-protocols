@@ -116,7 +116,7 @@ All three use: **timer first, RX notification second, TX third, decode fourth.**
 ### CC1101-specific considerations
 - CC1101 handles carrier detect + sync in hardware (unlike Alisse's software path)
 - GDO0 interrupt replaces the Alisse's comparator+USART path
-- FIFO drain timing (~2ms poll) is adequate for CCA at 19200 baud
+- FIFO drain timing (~2ms poll) is adequate for CCA at 62.5 kBaud: about 16 bytes arrive per poll, and the 64-byte FIFO takes ~8 ms to fill
 - Our `CCA_DRAIN_SILENCE_MS=18` absorbs retransmit bursts before flushing — matches Lutron's approach of processing all pending data before responding
 
 ### What we DON'T need to change

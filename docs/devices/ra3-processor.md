@@ -288,7 +288,7 @@ Notes:
 
 **RA3 (Phoenix)**: APT-style — kernel, rootfs, spl, uboot as .deb packages.
 
-**Vive**: ZIP bundle — `firmware.tar.enc` (AES-128-CBC, key RSA-encrypted), signed manifest.
+**Vive**: ZIP bundle — `firmware.tar.enc` (AES-128-CBC, key recovered with an RSA public key), signed manifest.
 
 ### mDNS Discovery
 
