@@ -49,7 +49,7 @@ static const uint8_t cca_rx_preset[] = {
     0x17, 0x0F, // MCSM1: stay in RX
     0x18, 0x18, // MCSM0
     0x19, 0x16, // FOCCFG
-    0x1A, 0x6C, // BSCFG
+    0x1A, 0x6D, // BSCFG: +/-3.125% data rate compensation
     0x1B, 0x43, // AGCCTRL2
     0x1C, 0x40, // AGCCTRL1
     0x1D, 0x91, // AGCCTRL0
