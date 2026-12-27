@@ -402,7 +402,7 @@ void cc1101_init(void)
     cc1101_write_register(CC1101_FREQ1, 0xAD);
     cc1101_write_register(CC1101_FREQ0, 0x52);
 
-    /* Modem: 2-FSK, 19200 baud, ~25kHz deviation */
+    /* Modem: 2-FSK, 62.5 kBaud, ~41 kHz deviation */
     cc1101_write_register(CC1101_MDMCFG4, 0x5B);
     cc1101_write_register(CC1101_MDMCFG3, 0x3B);
     cc1101_write_register(CC1101_MDMCFG1, 0x00);
@@ -434,7 +434,9 @@ void cc1101_init(void)
 
     /* Frequency offset compensation & bit sync */
     cc1101_write_register(CC1101_FOCCFG, 0x16);
-    cc1101_write_register(CC1101_BSCFG, 0x6C);
+    /* BS_LIMIT=01: track up to +/-3.125% data rate offset. The reset value 0x6C has
+     * BS_LIMIT=00 (no compensation), which drops packets from off-rate Picos (#98). */
+    cc1101_write_register(CC1101_BSCFG, 0x6D);
 
     /* Front-end config */
     cc1101_write_register(CC1101_FREND1, 0x56);
