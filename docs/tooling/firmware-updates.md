@@ -212,8 +212,8 @@ Both RA3 and Vive firmware use the same ZIP-based encrypted package format:
 lutron_firmware (ZIP)
 ├── firmware.tar.enc               AES-128-CBC encrypted firmware tar
 ├── key.tar
-│   ├── key.enc                    Encrypted AES key
-│   ├── iv.hex                     AES initialization vector (hex string)
+│   ├── key.enc                    Wrapped passphrase for firmware.tar.enc
+│   ├── iv.hex                     IV for unwrapping key.enc (RA3 only, hex string)
 │   ├── algorithm                  "-aes-128-cbc"
 │   └── message_digest             "md5" (key derivation hash)
 ├── manifest                       SHA256 checksums of all files
@@ -228,12 +228,18 @@ lutron_firmware (ZIP)
 ### Encryption
 
 - **Algorithm**: AES-128-CBC
-- **Key wrapping differs by product**:
-  - Vive hub: `key.enc` = 512 bytes (RSA-4096 encrypted AES key)
-  - RA3 package: `key.enc` = 48 bytes base64 (different wrapping scheme)
+- **Key wrapping differs by product**, and neither needs an RSA private key on the processor:
+  - Vive hub: `key.enc` = 512 bytes, RSA-4096. The hub recovers the key with an RSA *public* key
+    from its rootfs (`openssl pkeyutl -verifyrecover -pubin` in `decryptFile.sh`)
+  - RA3 package: `key.enc` = 48 bytes after base64 decoding, AES-128-CBC with `iv.hex` under a
+    static symmetric key held on the processor. No RSA is involved
+  - Both ship a primary and a secondary key; RA3 tries the secondary if the primary fails
 - **Decryption happens on the processor** — neither Designer nor iOS app decrypt firmware
-- The processor's RSA private key decrypts `key.enc` to recover the AES key, then
-  decrypts `firmware.tar.enc` with that key + `iv.hex`
+- On RA3, the unwrapped `key.enc` is a 44-character passphrase, not a raw AES key.
+  `firmware.tar.enc` is in OpenSSL `Salted__` format, so its AES key and IV are derived from that
+  passphrase and the salt using `message_digest` (md5). `iv.hex` is not used for this step.
+  Checked against the `26.00.14f000` bundle
+- See [coprocessor-firmware.md](../devices/coprocessor-firmware.md#source-material) for provenance
 
 ### Extracted Packages
 
@@ -472,8 +478,6 @@ for QS keypads, shades, dimmers, panels, DMX interfaces, thermostats, IR eyes, e
 
 ## Open Questions
 
-- **Firmware decryption**: Processor's RSA private key needed to unwrap `key.enc`.
-  Could potentially be extracted via SSH to processor or from a firmware dump.
 - **CDN URL format**: Returned URLs 404 — may need file extension, auth headers,
   or different path construction than what the server returns
 - **CCA OTA protocol**: What RF packet types are used for 433MHz firmware updates?

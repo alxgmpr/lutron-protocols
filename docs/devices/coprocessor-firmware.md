@@ -309,8 +309,8 @@ sanity check on any `.pff`.
 - Format 1 = app images (100K-900K)
 - Encryption key is per-device-model, burned into device bootloader at manufacturing
 - NOT stored on Phoenix processor — `PegasusLinkData.LinkDataKey` table is empty
-- The `6cba80b2bf3cf2a63be017340f1801d8` key (ATECC608 slot 6) decrypts the **outer
-  `firmware.tar.enc` bundle**, not the per-`.pff` payload — empirically it decrypts
+- The `6cba80b2bf3cf2a63be017340f1801d8` key (ATECC608 slot 6) unlocks the **outer
+  `firmware.tar.enc` bundle** (it unwraps `key.enc`), not the per-`.pff` payload — empirically it decrypts
   none of the 5 CCA PFF payloads (eagle-owl/basenji/bananaquit/vogelkop/caseta),
   every result stays ~38% printable (still encrypted) in both ECB and CBC
 - **No PFF payload has been decrypted.** Body entropy is 7.99–8.00 bits/byte on all
@@ -352,7 +352,7 @@ required and nothing here came off live hardware.
 | Tree | Files | Chain |
 |---|---|---|
 | `ra2select-device/firmware/`, `caseta-device/firmware/` | 9 (byte-identical sets) | `caseta-ra2select/final/08.25.17f000/rootfs-08.25.17f000.deb` → `ar x` → `data.tar.gz` → `rootfs.ubifs.xz` → UBIFS → `/opt/lutron/device_firmware/firmware/`. Unencrypted deb, no key needed. |
-| `phoenix-device/{cca,pegasus}/` | 46 of 55 | `phoenix/final/26.01.13f000/lutron_firmware` → AES-128-CBC with `6cba80b2bf3cf2a63be017340f1801d8` → `firmware.tar` → rootfs → `/var/misc_unsynced/device_firmware/phoenix-device-firmware-package.tar.gz` (contains 55; 46 extracted). Byte-identical bundle also ships in the Designer MSIX at `QuantumResi/BinDirectory/Firmware/phoenix/lutron_firmware`. |
+| `phoenix-device/{cca,pegasus}/` | 46 of 55 | `phoenix/final/26.01.13f000/lutron_firmware` → unwrap `key.enc` with `6cba80b2bf3cf2a63be017340f1801d8`, then decrypt `firmware.tar.enc` ([steps](../tooling/firmware-updates.md#encryption)) → `firmware.tar` → rootfs → `/var/misc_unsynced/device_firmware/phoenix-device-firmware-package.tar.gz` (contains 55; 46 extracted). Byte-identical bundle also ships in the Designer MSIX at `QuantumResi/BinDirectory/Firmware/phoenix/lutron_firmware`. |
 | `lite-heron-decrypted/device-firmware/{cca,pegasus}/` | 55 | `lite-heron/final/26.00.12f000/lutron_firmware` → same decrypt → `device-firmware/` sits at the bundle root, no rootfs hop. Most complete set of the three. |
 | `dvrf6l-v3.021.pff` | 1 | Renamed copy of `07911506_v3.021_VogelkopDimmerAppCaseta.pff` (same SHA-256). Kept under the DVRF-6L name because the 2026-04-28 live OTA capture matched it. |
 
